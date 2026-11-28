@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام تتبع الملابس والتفصيل</title>
+    <title>نظام تتبع الملابس والتفصيل</title> 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 <style>
@@ -1105,6 +1105,10 @@ main .grid .bg-white{box-shadow:0 5px 18px rgba(30,64,175,.045)}
                 <button type="button" id="langEnBtn" onclick="setLanguage('en')" class="px-2 py-1 rounded text-[11px] font-bold text-white hover:bg-blue-600">English</button>
             </div>
             <span id="currentUserBadge" class="bg-blue-700 text-white text-xs rounded-lg px-3 py-2"></span>
+<!-- مؤشر حالة الاتصال -->
+<span id="connectionStatus" style="background: #ef4444; color: white; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-left: 10px; display: inline-flex; align-items: center; gap: 5px;">
+  🔴 غير متصل
+</span>
             <button id="manageBtn" onclick="toggleManagementModal(true)" class="hidden bg-blue-800 hover:bg-blue-900 text-white p-2 rounded-lg text-sm items-center gap-1">
                 <i data-lucide="settings" class="w-4 h-4"></i> الإدارة والصلاحيات
             </button>
@@ -1817,20 +1821,10 @@ function loadArray(key, fallback) {
 }
 
 function saveAll() {
-    // 1. الحفظ المحلي
     localStorage.setItem(STORAGE.depts, JSON.stringify(departments));
     localStorage.setItem(STORAGE.employees, JSON.stringify(employees));
     localStorage.setItem(STORAGE.accounts, JSON.stringify(accounts));
     localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
-
-    // 2. الحفظ السحابي (استدعاء الدالة التي أنشأناها في الأسفل)
-    if (typeof window.saveOrderToCloud === 'function') {
-        // نرسل آخر طلب تم إضافته (أو جميع الطلبات حسب طريقة نظامك)
-        // يفترض نظامك أن آخر طلب في المصفوفة هو الجديد
-        if (orders.length > 0) {
-            window.saveOrderToCloud(orders[orders.length - 1]);
-        }
-    }
 }
 
 function pruneOptionalMannequinImagesForStorage() {
