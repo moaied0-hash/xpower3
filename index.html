@@ -1817,10 +1817,20 @@ function loadArray(key, fallback) {
 }
 
 function saveAll() {
+    // 1. الحفظ المحلي
     localStorage.setItem(STORAGE.depts, JSON.stringify(departments));
     localStorage.setItem(STORAGE.employees, JSON.stringify(employees));
     localStorage.setItem(STORAGE.accounts, JSON.stringify(accounts));
     localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
+
+    // 2. الحفظ السحابي (استدعاء الدالة التي أنشأناها في الأسفل)
+    if (typeof window.saveOrderToCloud === 'function') {
+        // نرسل آخر طلب تم إضافته (أو جميع الطلبات حسب طريقة نظامك)
+        // يفترض نظامك أن آخر طلب في المصفوفة هو الجديد
+        if (orders.length > 0) {
+            window.saveOrderToCloud(orders[orders.length - 1]);
+        }
+    }
 }
 
 function pruneOptionalMannequinImagesForStorage() {
