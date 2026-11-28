@@ -7,30 +7,6 @@
     <title>نظام تتبع الملابس والتفصيل</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-<!-- إعدادات Firebase الخاصة بمشروعك (Xpower) -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, onSnapshot, addDoc, updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAh7SrMqY1WCJ_8a79dyFws98Ue2chaUc0",
-    authDomain: "xpower3-1f5fd.firebaseapp.com",
-    databaseURL: "https://xpower3-1f5fd-default-rtdb.firebaseio.com",
-    projectId: "xpower3-1f5fd",
-    storageBucket: "xpower3-1f5fd.firebasestorage.app",
-    messagingSenderId: "915610586058",
-    appId: "1:915610586058:web:907839b2fcad344b0d9d33",
-    measurementId: "G-Y0LX01KYT8"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  const auth = getAuth(app);
-
-  // جعلها متاحة للاستخدام في أي مكان بالملف
-  window.FB = { db, auth, collection, onSnapshot, addDoc, updateDoc, doc, serverTimestamp, signInWithEmailAndPassword, onAuthStateChanged };
-</script>
 <style>
 #loginScreen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#eff6ff,#e0e7ff)}
 #loginScreen.hidden{display:none}
@@ -1840,39 +1816,11 @@ function loadArray(key, fallback) {
     }
 }
 
-async function saveAll() {
-    // 1. الحفظ المحلي (حتى لا يتعطل الكود القديم)
+function saveAll() {
     localStorage.setItem(STORAGE.depts, JSON.stringify(departments));
     localStorage.setItem(STORAGE.employees, JSON.stringify(employees));
     localStorage.setItem(STORAGE.accounts, JSON.stringify(accounts));
     localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
-
-    // 2. الحفظ في السحابة (Firebase) للمزامنة بين الأجهزة
-    try {
-        // سنقوم بحفظ الطلبات فقط في قاعدة البيانات (لأنها الأهم للمزامنة)
-        // يمكنك إضافة الباقي لاحقاً إذا أردت
-        for (const order of orders) {
-            // تحقق إذا كان الطلب لديه ID، إذا لم يكن لديه، نعتبره جديداً
-            if (!order.firebaseId) {
-                // إضافة طلب جديد
-                const docRef = await window.FB.addDoc(window.FB.collection(window.FB.db, "orders"), {
-                    ...order,
-                    timestamp: window.FB.serverTimestamp()
-                });
-                order.firebaseId = docRef.id; // حفظ الـ ID للطلب
-            } else {
-                // تحديث طلب موجود مسبقاً
-                const orderRef = window.FB.doc(window.FB.db, "orders", order.firebaseId);
-                await window.FB.updateDoc(orderRef, order);
-            }
-        }
-        
-        // إضافة محلية سريعة لنعرف أن البيانات تم حفظها
-        localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
-        
-    } catch (error) {
-        console.error("خطأ في الاتصال بـ Firebase:", error);
-    }
 }
 
 function pruneOptionalMannequinImagesForStorage() {
@@ -7197,41 +7145,44 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   else markRequiredFields();
 })();
 </script>
-<script>
-  // ==========================================
-  // المزامنة السحابية (Firebase Sync)
-  // ==========================================
-  document.addEventListener('DOMContentLoaded', () => {
-      // ننتظر ثانية واحدة حتى يتم تحميل إعدادات Firebase من أعلى الصفحة
-      setTimeout(() => {
-          if (window.FB && window.FB.onSnapshot) {
-              window.FB.onSnapshot(window.FB.collection(window.FB.db, "orders"), (snapshot) => {
-                  let cloudOrders = [];
-                  snapshot.forEach((doc) => {
-                      let data = doc.data();
-                      data.firebaseId = doc.id; 
-                      cloudOrders.push(data);
-                  });
-                  
-                  // 1. تحديث المصفوفة المحلية
-                  if (cloudOrders.length > 0 || orders.length === 0) {
-                      orders = cloudOrders;
-                      // حفظ محلياً لتسريع التحميل في المرة القادمة
-                      localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
-                      
-                      // 2. إعادة رسم الشاشة لإظهار الطلبات الجديدة
-                      // (هذه الدوال موجودة في ملفك وتقوم بتحديث الواجهة)
-                      if (typeof renderReceptionScreen === 'function') renderReceptionScreen();
-                      if (typeof renderEmployeeTaskList === 'function') renderEmployeeTaskList();
-                      if (typeof updateDashboardStats === 'function') updateDashboardStats();
-                  }
-              });
-              console.log("✅ تم الاتصال بـ Firebase والمزامنة تعمل!");
-          } else {
-              console.warn("⚠️ لم يتم العثور على إعدادات Firebase. تأكد من الكود في أعلى الصفحة.");
-          }
-      }, 1000);
+<script type="module">
+  // استدعاء ملف الإعدادات الذي أنشأناه
+  import { db, collection, onSnapshot, addDoc, serverTimestamp } from './firebase-sync.js';
+
+  // 1. الاستماع للطلبات وتحديث الشاشة فوراً
+  onSnapshot(collection(db, "orders"), (snapshot) => {
+    let cloudOrders = [];
+    snapshot.forEach((doc) => {
+      let data = doc.data();
+      data.firebaseId = doc.id;
+      cloudOrders.push(data);
+    });
+
+    if (cloudOrders.length > 0) {
+      // تحديث المصفوفة في نظامك
+      orders = cloudOrders;
+      localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
+
+      // إعادة رسم الشاشة
+      if (typeof renderReceptionScreen === 'function') renderReceptionScreen();
+      if (typeof renderEmployeeTaskList === 'function') renderEmployeeTaskList();
+      if (typeof updateDashboardStats === 'function') updateDashboardStats();
+    }
   });
+
+  // 2. دالة حفظ الطلب في السحابة (يجب أن تستدعيها من زر الحفظ في ملفك)
+  window.saveOrderToCloud = async function(orderData) {
+    try {
+      await addDoc(collection(db, "orders"), {
+        ...orderData,
+        status: 'قيد التنفيذ',
+        createdAt: serverTimestamp()
+      });
+      console.log("✅ تم الحفظ في السحابة");
+    } catch (e) {
+      console.error("❌ خطأ في الحفظ:", e);
+    }
+  };
 </script>
 </body>
 </html>
