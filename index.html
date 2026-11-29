@@ -4,7 +4,102 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام تتبع الملابس والتفصيل</title> 
+<script id="fbSyncHook">
+(function(){
+  "use strict";
+  var ORDERS_KEY="garment_orders", VM_KEY="garment_measurement_forms_v26", COUNTER_KEY="garment_next_invoice_number_v1";
+  var META_KEYS=["garment_depts","garment_employees","garment_accounts","garment_measurement_forms_v24","garment_measurements_v1",COUNTER_KEY];
+  var GS=window.__GS={applying:false,listener:null,pending:{},adapters:{},META_KEYS:META_KEYS};
+  var rawSet=Storage.prototype.setItem, rawRemove=Storage.prototype.removeItem;
+  function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function setRaw(k,v){rawSet.call(localStorage,k,v);}
+  function removeRaw(k){rawRemove.call(localStorage,k);}
+  // parse: undefined => stored value is corrupt (never push in that case)
+  function parse(k,fb){var v=lsGet(k);if(v==null||v==="")return fb;try{var p=JSON.parse(v);return p==null?fb:p;}catch(e){return undefined;}}
+  function isObj(x){return x&&typeof x==="object"&&!Array.isArray(x);}
+  function enc(s){return encodeURIComponent(String(s)).replace(/~/g,"%7E");}
+  function adapterFor(k){if(k===ORDERS_KEY)return"orders";if(k===VM_KEY)return"vm";if(META_KEYS.indexOf(k)>=0)return"meta";return null;}
+  function notify(k){if(GS.applying)return;var a=adapterFor(k);if(!a)return;if(GS.listener)GS.listener(a);else GS.pending[a]=1;}
+  Storage.prototype.setItem=function(k,v){rawSet.call(this,k,v);if(this===window.localStorage)notify(k);};
+  Storage.prototype.removeItem=function(k){rawRemove.call(this,k);if(this===window.localStorage)notify(k);};
+
+  function orderTime(o){
+    var t=Date.parse(o.createdAt||(o.history&&o.history[0]&&o.history[0].timestamp)||"");
+    if(isNaN(t)){var m=String(o.id||"").match(/^ORD-(\d{10,})$/);t=m?Number(m[1]):0;}
+    return t;
+  }
+
+  GS.adapters.orders={
+    read:function(){
+      var arr=parse(ORDERS_KEY,[]);if(arr===undefined||!Array.isArray(arr))return null;
+      var m={};arr.forEach(function(o){if(o&&o.id!=null)m[enc(o.id)]=JSON.stringify(o);});return m;
+    },
+    apply:function(up,del){
+      var arr=parse(ORDERS_KEY,[]);if(!Array.isArray(arr))arr=[];
+      var idx={};arr.forEach(function(o,i){if(o&&o.id!=null)idx[String(o.id)]=i;});
+      var add=[];
+      Object.keys(up).forEach(function(d){
+        var o;try{o=JSON.parse(up[d]);}catch(e){return;}
+        if(!o||o.id==null)return;
+        var k=String(o.id);if(k in idx)arr[idx[k]]=o;else add.push(o);
+      });
+      var gone={};del.forEach(function(d){gone[decodeURIComponent(d)]=1;});
+      arr=arr.filter(function(o){return !(o&&gone[String(o.id)]);});
+      if(add.length){
+        add.sort(function(a,b){return orderTime(b)-orderTime(a);});
+        arr=add.concat(arr);
+        var tagged=arr.map(function(o,i){return{o:o,i:i,t:orderTime(o)};});
+        tagged.sort(function(a,b){return(b.t-a.t)||(a.i-b.i);});
+        arr=tagged.map(function(x){return x.o;});
+      }
+      setRaw(ORDERS_KEY,JSON.stringify(arr));
+    }
+  };
+
+  GS.adapters.vm={
+    read:function(){
+      var obj=parse(VM_KEY,{});if(obj===undefined||!isObj(obj))return null;
+      var m={};
+      Object.keys(obj).forEach(function(top){
+        var v=obj[top];
+        if(isObj(v)){Object.keys(v).forEach(function(sub){m[enc(top)+"~"+enc(sub)]=JSON.stringify(v[sub]);});}
+        else m["~"+enc(top)]=JSON.stringify(v);
+      });
+      return m;
+    },
+    apply:function(up,del){
+      var obj=parse(VM_KEY,{});if(!isObj(obj))obj={};
+      function split(id){var i=id.indexOf("~");return[decodeURIComponent(id.slice(0,i)),decodeURIComponent(id.slice(i+1))];}
+      Object.keys(up).forEach(function(id){
+        var p=split(id),val;try{val=JSON.parse(up[id]);}catch(e){return;}
+        if(p[0]===""){obj[p[1]]=val;}
+        else{if(!isObj(obj[p[0]]))obj[p[0]]={};obj[p[0]][p[1]]=val;}
+      });
+      del.forEach(function(id){
+        var p=split(id);
+        if(p[0]===""){delete obj[p[1]];}else if(isObj(obj[p[0]])){delete obj[p[0]][p[1]];}
+      });
+      setRaw(VM_KEY,JSON.stringify(obj));
+    }
+  };
+
+  GS.adapters.meta={
+    read:function(){
+      var m={};META_KEYS.forEach(function(k){var v=lsGet(k);if(v!=null)m[k]=v;});return m;
+    },
+    apply:function(up,del){
+      Object.keys(up).forEach(function(k){
+        if(META_KEYS.indexOf(k)<0)return;
+        var nv=up[k];
+        if(k===COUNTER_KEY){var a=parseInt(nv,10),b=parseInt(lsGet(k),10);if(isFinite(b)&&(!isFinite(a)||b>a))nv=String(b);}
+        setRaw(k,nv);
+      });
+      del.forEach(function(k){if(META_KEYS.indexOf(k)>=0)removeRaw(k);});
+    }
+  };
+})();
+</script>
+    <title>نظام تتبع الملابس والتفصيل</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 <style>
@@ -1105,10 +1200,6 @@ main .grid .bg-white{box-shadow:0 5px 18px rgba(30,64,175,.045)}
                 <button type="button" id="langEnBtn" onclick="setLanguage('en')" class="px-2 py-1 rounded text-[11px] font-bold text-white hover:bg-blue-600">English</button>
             </div>
             <span id="currentUserBadge" class="bg-blue-700 text-white text-xs rounded-lg px-3 py-2"></span>
-<!-- مؤشر حالة الاتصال -->
-<span id="connectionStatus" style="background: #ef4444; color: white; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-left: 10px; display: inline-flex; align-items: center; gap: 5px;">
-  🔴 غير متصل
-</span>
             <button id="manageBtn" onclick="toggleManagementModal(true)" class="hidden bg-blue-800 hover:bg-blue-900 text-white p-2 rounded-lg text-sm items-center gap-1">
                 <i data-lucide="settings" class="w-4 h-4"></i> الإدارة والصلاحيات
             </button>
@@ -7149,44 +7240,190 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   else markRequiredFields();
 })();
 </script>
-<script type="module">
-  // استدعاء ملف الإعدادات الذي أنشأناه
-  import { db, collection, onSnapshot, addDoc, serverTimestamp } from './firebase-sync.js';
-
-  // 1. الاستماع للطلبات وتحديث الشاشة فوراً
-  onSnapshot(collection(db, "orders"), (snapshot) => {
-    let cloudOrders = [];
-    snapshot.forEach((doc) => {
-      let data = doc.data();
-      data.firebaseId = doc.id;
-      cloudOrders.push(data);
-    });
-
-    if (cloudOrders.length > 0) {
-      // تحديث المصفوفة في نظامك
-      orders = cloudOrders;
-      localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
-
-      // إعادة رسم الشاشة
-      if (typeof renderReceptionScreen === 'function') renderReceptionScreen();
-      if (typeof renderEmployeeTaskList === 'function') renderEmployeeTaskList();
-      if (typeof updateDashboardStats === 'function') updateDashboardStats();
-    }
-  });
-
-  // 2. دالة حفظ الطلب في السحابة (يجب أن تستدعيها من زر الحفظ في ملفك)
-  window.saveOrderToCloud = async function(orderData) {
-    try {
-      await addDoc(collection(db, "orders"), {
-        ...orderData,
-        status: 'قيد التنفيذ',
-        createdAt: serverTimestamp()
-      });
-      console.log("✅ تم الحفظ في السحابة");
-    } catch (e) {
-      console.error("❌ خطأ في الحفظ:", e);
-    }
+<script id="fbSyncAfter">
+(function(){
+  var baseline=false;
+  function myTaskIds(){try{return typeof employeeTasks==="function"&&loggedInAccount?employeeTasks().map(function(o){return o.id;}):[];}catch(e){return[];}}
+  function notifyNew(list){
+    try{
+      var t=document.createElement("div");
+      t.textContent="📥 وصلتك مهمة جديدة"+(list.length>1?" ("+list.length+")":"");
+      t.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483002;background:#2563eb;color:#fff;font:800 14px system-ui,sans-serif;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);direction:rtl";
+      document.body.appendChild(t);setTimeout(function(){t.remove();},4500);
+      if(navigator.vibrate)navigator.vibrate([200,100,200]);
+      var C=window.AudioContext||window.webkitAudioContext;
+      if(C){var c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(c.currentTime+.25);}
+    }catch(e){}
+  }
+  window.__afterRemote=function(){
+    var before=myTaskIds();
+    try{
+      departments=loadArray(STORAGE.depts,DEFAULT_DEPARTMENTS);
+      employees=loadArray(STORAGE.employees,DEFAULT_EMPLOYEES);
+      accounts=loadArray(STORAGE.accounts,[]);
+      orders=loadArray(STORAGE.orders,[]);
+      if(loggedInAccount){
+        try{updateDropdowns();}catch(e){console.warn(e);}
+        try{render();}catch(e){console.warn(e);}
+        var after=myTaskIds();
+        if(baseline){var fresh=after.filter(function(id){return before.indexOf(id)<0;});if(fresh.length)notifyNew(fresh);}
+        baseline=true;
+      }
+    }catch(e){console.warn("sync reload failed",e);}
   };
+  // لا تسمح بتسجيل الدخول قبل وصول بيانات الحسابات من السحابة (حد أقصى 6 ثوانٍ)
+  try{
+    var origLogin=loginAsync;
+    loginAsync=async function(){
+      if(window.__GS&&window.__GS.waitReady){await window.__GS.waitReady(6000);window.__afterRemote();}
+      return origLogin.apply(this,arguments);
+    };
+  }catch(e){console.warn("login wrapper failed",e);}
+})();
+</script>
+<script type="module" id="fbSyncModule">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ============================================================
+   ⚙️ إعدادات فايربيس — الصق هنا بيانات مشروعك
+   Firebase Console ← Project settings ← Your apps ← Web app ← firebaseConfig
+   ============================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAh7SrMqY1WCJ_8a79dyfWs98Ue2chaUC0",
+  authDomain: "xpower3-1f5fd.firebaseapp.com",
+  projectId: "xpower3-1f5fd",
+  storageBucket: "xpower3-1f5fd.firebasestorage.app",
+  messagingSenderId: "915610586058",
+  appId: "1:915610586058:web:907839b2fcad344b0d9d33"
+};
+const SHOP_ID = "main";           // غيّره فقط إذا عندك أكثر من فرع/محل بيانات منفصلة
+const MAX_DOC_BYTES = 900000;     // حد فايربيس 1MB للمستند الواحد
+/* ============================================================ */
+
+const GS = window.__GS;
+
+/* ---------- شارة الحالة ---------- */
+const badge = document.createElement("div");
+badge.id = "syncBadge";
+badge.style.cssText = "position:fixed;left:10px;bottom:10px;z-index:2147483001;font:700 12px/1 system-ui,sans-serif;padding:7px 11px;border-radius:999px;background:#fff;color:#334155;box-shadow:0 2px 10px rgba(0,0,0,.2);direction:rtl;max-width:70vw;pointer-events:none";
+(document.body ? Promise.resolve() : new Promise(r => addEventListener("DOMContentLoaded", r))).then(() => document.body.appendChild(badge));
+let lastErr = "";
+function setBadge(state, text) {
+  const c = {ok:"#16a34a", sync:"#d97706", off:"#64748b", err:"#dc2626"}[state] || "#64748b";
+  badge.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + c + ';margin-left:6px"></span>' + text;
+}
+
+/* ---------- جاهزية المزامنة (للانتظار قبل تسجيل الدخول) ---------- */
+let readyResolve; const readyPromise = new Promise(r => readyResolve = r);
+GS.waitReady = ms => Promise.race([readyPromise, new Promise(r => setTimeout(r, ms))]);
+
+if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("PASTE")) {
+  setBadge("off", "المزامنة غير مفعّلة (أدخل إعدادات فايربيس)");
+  readyResolve();
+} else {
+  start().catch(err => { console.error(err); setBadge("err", "تعذر تشغيل المزامنة"); readyResolve(); });
+}
+
+async function start() {
+  setBadge("sync", "جاري الاتصال…");
+  const app = initializeApp(FIREBASE_CONFIG);
+  const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
+  try { await signInAnonymously(getAuth(app)); }
+  catch (e) { console.error(e); setBadge("err", "فعّل Anonymous في Authentication"); readyResolve(); return; }
+
+  const names = ["orders", "vm", "meta"];
+  const eng = {};
+  names.forEach(n => eng[n] = {name: n, ad: GS.adapters[n], remote: new Map(), ready: false, timer: null});
+
+  const ref = (n, id) => doc(db, "shops", SHOP_ID, n, id);
+  function refresh() {
+    if (!navigator.onLine) return setBadge("off", "غير متصل — سيتم الرفع تلقائياً");
+    if (lastErr) return setBadge("err", lastErr);
+    setBadge(names.every(n => eng[n].ready) ? "ok" : "sync", names.every(n => eng[n].ready) ? "متزامن" : "جاري المزامنة…");
+  }
+  addEventListener("online", refresh); addEventListener("offline", refresh);
+
+  /* ---------- رفع التغييرات المحلية ---------- */
+  function schedulePush(e) { clearTimeout(e.timer); e.timer = setTimeout(() => push(e), 120); }
+  async function push(e) {
+    if (!e.ready) return;
+    const local = e.ad.read();
+    if (local === null) return;                       // بيانات محلية تالفة: لا نرفع شيئاً
+    const ops = []; let tooBig = false;
+    for (const id in local) {
+      if (e.remote.get(id) !== local[id]) {
+        if (local[id].length > MAX_DOC_BYTES) { tooBig = true; console.warn("عنصر أكبر من حد فايربيس ولم يُرفع:", e.name, id); continue; }
+        ops.push(["set", id, local[id]]);
+      }
+    }
+    e.remote.forEach((_, id) => { if (!(id in local)) ops.push(["del", id]); });
+    lastErr = tooBig ? "عنصر كبير جداً لم تتم مزامنته (صور)" : "";
+    if (!ops.length) return refresh();
+    setBadge("sync", "جاري الرفع…");
+    try {
+      for (let i = 0; i < ops.length; i += 400) {
+        const b = writeBatch(db);
+        ops.slice(i, i + 400).forEach(o => o[0] === "set" ? b.set(ref(e.name, o[1]), {j: o[2], t: Date.now()}) : b.delete(ref(e.name, o[1])));
+        await b.commit();
+      }
+      refresh();
+    } catch (err) {
+      console.error("push failed", err);
+      lastErr = err.code === "permission-denied" ? "رُفض الوصول — راجع قواعد فايربيس" : "فشل الرفع، سيعاد المحاولة";
+      refresh();
+    }
+  }
+
+  /* ---------- استقبال تغييرات الأجهزة الأخرى ---------- */
+  let renderTimer = null, deferred = 0;
+  function scheduleRender() { clearTimeout(renderTimer); deferred = 0; renderTimer = setTimeout(tryRender, 80); }
+  function tryRender() {
+    // لا نقاطع الموظف إلا إذا كان يكتب في نموذج/ملاحظة (خانات البحث لا تمنع التحديث)
+    const a = document.activeElement;
+    const typing = a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !/^(quickOrderSearch|searchInput)$/.test(a.id) && /^(text|tel|number|date|email|)$/.test(a.type || "")) ) && a.closest && a.closest("[id*='odal'],form,.fixed");
+    if (typing && deferred < 3) { deferred++; renderTimer = setTimeout(tryRender, 1000); return; }
+    window.__afterRemote && window.__afterRemote();
+  }
+
+  function listen(e) {
+    onSnapshot(collection(db, "shops", SHOP_ID, e.name), {includeMetadataChanges: true}, snap => {
+      const up = {}, del = [];
+      const local = e.ad.read() || {};
+      snap.docChanges().forEach(ch => {
+        const id = ch.doc.id, prev = e.remote.get(id);
+        if (ch.type === "removed") {
+          e.remote.delete(id);
+          if (local[id] !== undefined && (!e.ready || local[id] === prev)) del.push(id);
+        } else {
+          const j = ch.doc.data().j; e.remote.set(id, j);
+          if (local[id] === j) return;
+          if (!e.ready || local[id] === undefined || local[id] === prev) up[id] = j;   // تعديل محلي غير مرفوع بعد يبقى ويُرفع
+        }
+      });
+      const changed = Object.keys(up).length > 0 || del.length > 0;
+      if (changed) {
+        GS.applying = true;
+        try { e.ad.apply(up, del); } catch (err) { console.error("apply failed", err); } finally { GS.applying = false; }
+        scheduleRender();
+      }
+      let becameReady = false;
+      if (!snap.metadata.fromCache && !e.ready) { e.ready = true; becameReady = true; }
+      if (changed || becameReady) schedulePush(e);
+      if (names.every(n => eng[n].ready)) readyResolve();
+      refresh();
+    }, err => {
+      console.error("listen failed", e.name, err);
+      lastErr = err.code === "permission-denied" ? "رُفض الوصول — راجع قواعد فايربيس" : "خطأ في المزامنة";
+      refresh(); readyResolve();
+    });
+  }
+
+  GS.listener = name => schedulePush(eng[name]);
+  Object.keys(GS.pending).forEach(n => schedulePush(eng[n]));
+  names.forEach(listen);
+}
 </script>
 </body>
 </html>
