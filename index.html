@@ -1,60 +1,6 @@
 <!-- Updated build: WhatsApp click-to-chat + mannequin previews in employee task stages -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<!-- إعدادات Firebase للمزامنة -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyCa2I08wmNFWG37agpooxxvc1kwz_Yeu1Y",
-    authDomain: "xpower-919dc.firebaseapp.com",
-    databaseURL: "https://xpower-919dc-default-rtdb.firebaseio.com",
-    projectId: "xpower-919dc",
-    storageBucket: "xpower-919dc.firebasestorage.app",
-    messagingSenderId: "673586673644",
-    appId: "1:673586673644:web:f3ba825a03708606d472c9"
-  };
-// --- كود لحماية التطبيق من أخطاء العناصر المفقودة ---
-const originalTextContent = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
-if (originalTextContent) {
-    Object.defineProperty(Node.prototype, 'textContent', {
-        set: function(value) {
-            try {
-                originalTextContent.set.call(this, value);
-            } catch (e) {
-                console.warn("تم تجاهل خطأ تحديث عنصر غير موجود:", this.id || this.className || this.nodeName);
-            }
-        },
-        get: originalTextContent.get
-    });
-}
-  const app = initializeApp(firebaseConfig);
-  window.db = getDatabase(app);
-
-// --- كود المزامنة التلقائية ---
-window.addEventListener('load', () => {
-    console.log("✅ تم تفعيل المزامنة التلقائية بنجاح...");
-    
-    const ordersRef = ref(window.db, 'orders');
-    let isInitialLoad = true; 
-
-    onValue(ordersRef, (snapshot) => {
-        const data = snapshot.val();
-        
-        if (isInitialLoad) {
-            isInitialLoad = false;
-            return;
-        }
-
-        if (data) {
-            localStorage.setItem('orders', JSON.stringify(data));
-            console.log("🔄 تم اكتشاف تغيير من جهاز آخر، جاري تحديث الصفحة...");
-            window.location.reload(); 
-        }
-    });
-});
-</script>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1862,37 +1808,11 @@ let orders = loadArray(STORAGE.orders, []);
 let loggedInAccount = null;
 
 function loadArray(key, fallback) {
-    try { 
-        // 1. الجلب من الذاكرة المحلية (للسرعة)
-        const localData = localStorage.getItem(key);
-        let initialData = localData ? JSON.parse(localData) : fallback;
-
-        // 2. تفعيل المزامنة مع Firebase (إذا كانت قاعدة البيانات متصلة)
-        if (window.db) {
-            const dbRef = ref(window.db, key);
-            onValue(dbRef, (snapshot) => {
-                const firebaseData = snapshot.val();
-                if (firebaseData) {
-                    // تحديث الذاكرة المحلية بالبيانات الجديدة من Firebase
-                    localStorage.setItem(key, JSON.stringify(firebaseData));
-                    
-                    // ⚠️ (هام) هنا يجب تحديث الواجهة (الشاشة) لكي تظهر البيانات الجديدة
-                    // بما أن الكود الخاص بك يستخدم دوال عرض، ستحتاج لاستدعاء الدالة المناسبة هنا.
-                    // مثال: إذا كانت البيانات هي الطلبات، استدعِ دالة عرض الطلبات
-                    if (key === 'orders' && typeof renderOrders === 'function') {
-                        renderOrders(firebaseData);
-                    } else if (key === 'tasks' && typeof renderTasks === 'function') {
-                        renderTasks(firebaseData);
-                    }
-                    // أضف باقي المفاتيح (employees, accounts, ...) حسب الكود الخاص بك
-                }
-            });
-        }
-
-        return initialData;
-    } catch (e) {
-        console.error("خطأ في تحميل البيانات:", e);
-        return fallback;
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || "null");
+        return Array.isArray(value) ? value : JSON.parse(JSON.stringify(fallback));
+    } catch (_) {
+        return JSON.parse(JSON.stringify(fallback));
     }
 }
 
@@ -7225,8 +7145,13 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   else markRequiredFields();
 })();
 </script>
-    <!-- استدعاء ملف المزامنة المنفصل -->
-  <script type="module" src="firebase-sync.js?v=3"></script>
+  <!-- استدعاء مكتبات Firebase الأساسية -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  
+  <!-- استدعاء ملف المزامنة المنفصل -->
+  <script src="firebase-sync.js">
 </script>
+</body>
 </body>
 </html>
