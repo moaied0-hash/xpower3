@@ -1829,36 +1829,31 @@ function pruneOptionalMannequinImagesForStorage() {
     return 0;
 }
 
-function saveOrders() {
-    const payload = JSON.stringify(orders);
-    try {
-        localStorage.setItem(STORAGE.orders, payload);
+async function saveOrders() {
+    if (!window.db) {
+        console.error("Firebase لم يتم تحميله بعد!");
+        // في حال لم يتم تحميل فايربيز، نحفظ محلياً كخطة بديلة
+        localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
         return true;
-    } catch (firstError) {
-        const removed = pruneOptionalMannequinImagesForStorage();
-        try {
-            localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
-            console.warn("تم توفير مساحة بحذف صور مانيكان اختيارية فقط. الصور المحذوفة:", removed);
-            return true;
-        } catch (secondError) {
-            console.error("تعذر حفظ الطلب حتى بعد تنظيف صور المانيكان الاختيارية.", {
-                firstError, secondError, removed,
-                localStorageUsage: (() => {
-                    let bytes = 0;
-                    for (let i = 0; i < localStorage.length; i++) {
-                        const key = localStorage.key(i);
-                        bytes += (key.length + (localStorage.getItem(key) || "").length) * 2;
-                    }
-                    return Math.round(bytes / 1024) + " KB";
-                })()
-            });
-            const error = new Error(
-                "مساحة التخزين المحلية ممتلئة. تم حذف صور المانيكان المولّدة فقط مع الإبقاء على المقاسات والطلبات. " +
-                "لا تزال المساحة غير كافية؛ صدّر نسخة احتياطية من الطلبات ثم أزل ملفات/بيانات قديمة غير لازمة من هذا الجهاز."
-            );
-            error.name = "QuotaExceededError";
-            throw error;
+    }
+    const { collection, addDoc } = window.firestoreFuncs;
+    try {
+        // نأخذ الطلبات من المصفوفة العامة
+        let currentOrders = typeof orders !== 'undefined' ? orders : (window.orders || []);
+        
+        for (let order of currentOrders) {
+            // إذا لم يكن الطلب لديه معرف فايربيز، نعتبره جديداً ونحفظه
+            if (!order.firebaseId) {
+                const docRef = await addDoc(collection(window.db, "orders"), order);
+                order.firebaseId = docRef.id; 
+            }
         }
+        // نحتفظ بنسخة محلية كاحتياط
+        localStorage.setItem(STORAGE.orders, JSON.stringify(currentOrders)); 
+        return true;
+    } catch (error) {
+        console.error("خطأ في المزامنة مع السحابة:", error);
+        return false;
     }
 }
 
