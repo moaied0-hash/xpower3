@@ -7219,5 +7219,58 @@ window.addEventListener('load', () => {
     setTimeout(listenToCloudOrders, 2000); 
 });
 </script>
+    <!-- ========================================== -->
+<!-- كود Firebase الشامل للمزامنة السحابية      -->
+<!-- ========================================== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, doc, onSnapshot, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBwVnhkL_czY0i1Jqx6ag2-wtg3TG7ea14",
+    authDomain: "xpower-sync.firebaseapp.com",
+    projectId: "xpower-sync",
+    storageBucket: "xpower-sync.firebasestorage.app",
+    messagingSenderId: "990795504142",
+    appId: "1:990795504142:web:caa86fd11c411bfe8bba5f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  
+  // نضع الدوال في النطاق العام (Global) لكي يستخدمها الموقع
+  window.db = db;
+  window.firestoreFuncs = { collection, addDoc, doc, onSnapshot, setDoc, updateDoc, deleteDoc };
+
+  // دالة الحفظ السحابي (تتجاوز الحفظ المحلي القديم)
+  window.saveOrdersToCloud = async function(ordersArray) {
+      try {
+          for (let order of ordersArray) {
+              if (!order.firebaseId) {
+                  const docRef = await addDoc(collection(db, "orders"), order);
+                  order.firebaseId = docRef.id;
+              } else {
+                  await setDoc(doc(db, "orders", order.firebaseId), order);
+              }
+          }
+          console.log("✅ تم الحفظ في السحابة بنجاح");
+          return true;
+      } catch (e) {
+          console.error("❌ خطأ في الحفظ السحابي:", e);
+          return false;
+      }
+  };
+
+  // دالة المزامنة التلقائية (تسمع للتغييرات من الأجهزة الأخرى)
+  window.listenToCloud = function(onUpdateCallback) {
+      onSnapshot(collection(db, "orders"), (snapshot) => {
+          const cloudOrders = [];
+          snapshot.forEach((doc) => {
+              cloudOrders.push({ id: doc.id, ...doc.data() });
+          });
+          onUpdateCallback(cloudOrders);
+      });
+  };
+</script>
 </body>
 </html>
