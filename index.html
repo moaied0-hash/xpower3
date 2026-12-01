@@ -1069,6 +1069,13 @@ main .grid .bg-white{box-shadow:0 5px 18px rgba(30,64,175,.045)}
 </style>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
+    <!-- زر حالة الاتصال -->
+<div style="position: fixed; top: 15px; left: 15px; z-index: 99999;">
+    <div id="firebaseConnectionStatus" style="display: flex; align-items: center; background-color: #ef4444; color: white; padding: 6px 16px; border-radius: 20px; font-family: system-ui, sans-serif; font-size: 13px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s ease;">
+        <span id="statusDot" style="display: inline-block; width: 10px; height: 10px; background-color: white; border-radius: 50%; margin-left: 8px; margin-right: 8px;"></span>
+        <span id="statusText">جاري الاتصال...</span>
+    </div>
+</div>
 <div id="loginScreen">
   <div class="login-card mx-4">
     <div class="text-center mb-6">
