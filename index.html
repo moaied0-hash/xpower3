@@ -7139,31 +7139,10 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   else markRequiredFields();
 })();
 </script>
-    <!-- أكواد Firebase SDK -->
+  <!-- إعدادات Firebase -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBwVnhkL_czY0i1Jqx6ag2-wtg3TG7ea14",
-    authDomain: "xpower-sync.firebaseapp.com",
-    projectId: "xpower-sync",
-    storageBucket: "xpower-sync.firebasestorage.app",
-    messagingSenderId: "990795504142",
-    appId: "1:990795504142:web:caa86fd11c411bfe8bba5f"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  
-  // نضع المتغيرات في النطاق العام (Global) ليمكن للـ Script العادي الوصول إليها
-  window.db = db;
-  window.firestoreFuncs = { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy };
-</script>
-    <!-- إعدادات Firebase -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, doc, onSnapshot, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBwVnhkL_czY0i1Jqx6ag2-wtg3TG7ea14",
@@ -7178,7 +7157,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   const db = getFirestore(app);
   
   window.db = db;
-  window.firestoreFuncs = { collection, addDoc, doc, onSnapshot };
+  window.firestoreFuncs = { collection, addDoc, doc, onSnapshot, setDoc, updateDoc };
 </script>
 </body>
 </html>
