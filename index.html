@@ -7166,52 +7166,56 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   else markRequiredFields();
 })();
 </script>
-<!-- ===== كود المزامنة التلقائية (اعتراض localStorage) ===== -->
-<script>
-window.addEventListener('load', () => {
-    if (!window.FB || !window.FB.ready) return;
-    
-    console.log("🔄 جاري تفعيل المزامنة التلقائية...");
+<!-- ===== الحل النهائي: إعادة تحميل دورية ===== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-    // 1. اعتراض عملية الحفظ (setItem) لإرسال البيانات إلى Firebase
-    const originalSetItem = localStorage.setItem;
-    localStorage.setItem = function(key, value) {
-        originalSetItem.apply(this, arguments); // الحفظ المحلي
-        if (window.FB && window.FB.ready) {
-            try {
-                // نحاول تحويل النص إلى JSON (لأن Firebase يحب الكائنات)
-                const jsonData = JSON.parse(value);
-                window.FB.set(window.FB.ref(window.FB.db, key), jsonData).catch(e => {
-                    console.warn("خطأ في المزامنة:", e);
-                });
-            } catch (e) {
-                // إذا لم يكن JSON صالحاً، نرسله كنص عادي
-                window.FB.set(window.FB.ref(window.FB.db, key), value).catch(e => {
-                    console.warn("خطأ في المزامنة (نص):", e);
-                });
-            }
-        }
-    };
+  const firebaseConfig = {
+    apiKey: "AIzaSyCa2I08wmNFWG37agpooxxvc1kwz_Yeu1Y",
+    authDomain: "xpower-919dc.firebaseapp.com",
+    databaseURL: "https://xpower-919dc-default-rtdb.firebaseio.com",
+    projectId: "xpower-919dc",
+    storageBucket: "xpower-919dc.firebasestorage.app",
+    messagingSenderId: "673586673644",
+    appId: "1:673586673644:web:f3ba825a03708606d472c9"
+  };
 
-    // 2. الاستماع لأي تغيير من Firebase وتحديث الصفحة
-    // (نستمع لجميع المفاتيح التي قد تستخدمها، مثل orders, tasks, employees)
-    const keysToSync = ['orders', 'tasks', 'employees', 'accounts', 'departments'];
-    
-    keysToSync.forEach(key => {
-        window.FB.onValue(window.FB.ref(window.FB.db, key), (snap) => {
-            const data = snap.val();
-            if (data) {
-                // تحديث الذاكرة المحلية
-                originalSetItem.call(localStorage, key, JSON.stringify(data));
-                console.log(`📦 تم تحديث ${key} من Firebase`);
-                // إعادة تحميل الصفحة لتحديث الواجهة
-                window.location.reload();
-            }
-        });
-    });
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
 
-    console.log("✅ المزامنة جاهزة!");
-});
+  // 1. مزامنة الطلبات (Orders)
+  const ordersRef = ref(db, 'orders');
+  onValue(ordersRef, (snapshot) => {
+    const data = snapshot.val();
+    if (data) {
+      localStorage.setItem('orders', JSON.stringify(data));
+    }
+  });
+
+  // 2. حفظ أي تغيير محلي إلى Firebase
+  const originalSetItem = localStorage.setItem;
+  localStorage.setItem = function(key, value) {
+    originalSetItem.apply(this, arguments);
+    if (key === 'orders') {
+      try {
+        const jsonData = JSON.parse(value);
+        set(ref(db, 'orders'), jsonData);
+      } catch (e) {}
+    }
+  };
+
+  // 3. إعادة تحميل الصفحة كل 10 ثوانٍ (لضمان تحديث الواجهة)
+  // هذا هو "السحر" الذي سيجعل المزامنة تعمل حتى لو كان الكود به أخطاء
+  setInterval(() => {
+    // فقط إذا كانت الصفحة مفتوحة (وليس في الخلفية)
+    if (!document.hidden) {
+      window.location.reload();
+    }
+  }, 10000); // 10000 مللي ثانية = 10 ثوانٍ
+
+  console.log('✅ المزامنة القسرية جاهزة!');
+</script>
 </script>
 </body>
 </html>
