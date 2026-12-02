@@ -7278,5 +7278,52 @@ window.addEventListener('load', () => {
       });
   };
 </script>
+    <!-- ===== كود المزامنة التلقائية (اعتراض localStorage) ===== -->
+<script>
+window.addEventListener('load', () => {
+    if (!window.FB || !window.FB.ready) return;
+    
+    console.log("🔄 جاري تفعيل المزامنة التلقائية...");
+
+    // 1. اعتراض عملية الحفظ (setItem) لإرسال البيانات إلى Firebase
+    const originalSetItem = localStorage.setItem;
+    localStorage.setItem = function(key, value) {
+        originalSetItem.apply(this, arguments); // الحفظ المحلي
+        if (window.FB && window.FB.ready) {
+            try {
+                // نحاول تحويل النص إلى JSON (لأن Firebase يحب الكائنات)
+                const jsonData = JSON.parse(value);
+                window.FB.set(window.FB.ref(window.FB.db, key), jsonData).catch(e => {
+                    console.warn("خطأ في المزامنة:", e);
+                });
+            } catch (e) {
+                // إذا لم يكن JSON صالحاً، نرسله كنص عادي
+                window.FB.set(window.FB.ref(window.FB.db, key), value).catch(e => {
+                    console.warn("خطأ في المزامنة (نص):", e);
+                });
+            }
+        }
+    };
+
+    // 2. الاستماع لأي تغيير من Firebase وتحديث الصفحة
+    // (نستمع لجميع المفاتيح التي قد تستخدمها، مثل orders, tasks, employees)
+    const keysToSync = ['orders', 'tasks', 'employees', 'accounts', 'departments'];
+    
+    keysToSync.forEach(key => {
+        window.FB.onValue(window.FB.ref(window.FB.db, key), (snap) => {
+            const data = snap.val();
+            if (data) {
+                // تحديث الذاكرة المحلية
+                originalSetItem.call(localStorage, key, JSON.stringify(data));
+                console.log(`📦 تم تحديث ${key} من Firebase`);
+                // إعادة تحميل الصفحة لتحديث الواجهة
+                window.location.reload();
+            }
+        });
+    });
+
+    console.log("✅ المزامنة جاهزة!");
+});
+</script>
 </body>
 </html>
