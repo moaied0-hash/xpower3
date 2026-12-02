@@ -1,13 +1,28 @@
 <!-- Updated build: WhatsApp click-to-chat + mannequin previews in employee task stages -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-    <div style="position: fixed; top: 10px; left: 10px; z-index: 99999;">
-    <div id="firebaseConnectionStatus" style="display: flex; align-items: center; background-color: #10b981; color: white; padding: 6px 16px; border-radius: 20px; font-family: system-ui, sans-serif; font-size: 13px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-        <span style="display: inline-block; width: 10px; height: 10px; background-color: white; border-radius: 50%; margin-left: 8px; margin-right: 8px;"></span>
-        متصل
-    </div>
-</div>
 <head>
+<!-- ===== إعدادات Firebase ===== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCa2I08wmNFWG37agpooxxvc1kwz_Yeu1Y",
+    authDomain: "xpower-919dc.firebaseapp.com",
+    databaseURL: "https://xpower-919dc-default-rtdb.firebaseio.com",
+    projectId: "xpower-919dc",
+    storageBucket: "xpower-919dc.firebasestorage.app",
+    messagingSenderId: "673586673644",
+    appId: "1:673586673644:web:f3ba825a03708606d472c9"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  window.FB = { db, ref, onValue, set, ready: true };
+  console.log('✅ Firebase initialized');
+</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>نظام تتبع الملابس والتفصيل</title>
@@ -1074,6 +1089,7 @@ main .grid .bg-white{box-shadow:0 5px 18px rgba(30,64,175,.045)}
 }
 </style>
 </head>
+<body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
 <div id="loginScreen">
   <div class="login-card mx-4">
     <div class="text-center mb-6">
@@ -1834,31 +1850,36 @@ function pruneOptionalMannequinImagesForStorage() {
     return 0;
 }
 
-async function saveOrders() {
-    if (!window.db) {
-        console.error("Firebase لم يتم تحميله بعد!");
-        // في حال لم يتم تحميل فايربيز، نحفظ محلياً كخطة بديلة
-        localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
-        return true;
-    }
-    const { collection, addDoc } = window.firestoreFuncs;
+function saveOrders() {
+    const payload = JSON.stringify(orders);
     try {
-        // نأخذ الطلبات من المصفوفة العامة
-        let currentOrders = typeof orders !== 'undefined' ? orders : (window.orders || []);
-        
-        for (let order of currentOrders) {
-            // إذا لم يكن الطلب لديه معرف فايربيز، نعتبره جديداً ونحفظه
-            if (!order.firebaseId) {
-                const docRef = await addDoc(collection(window.db, "orders"), order);
-                order.firebaseId = docRef.id; 
-            }
-        }
-        // نحتفظ بنسخة محلية كاحتياط
-        localStorage.setItem(STORAGE.orders, JSON.stringify(currentOrders)); 
+        localStorage.setItem(STORAGE.orders, payload);
         return true;
-    } catch (error) {
-        console.error("خطأ في المزامنة مع السحابة:", error);
-        return false;
+    } catch (firstError) {
+        const removed = pruneOptionalMannequinImagesForStorage();
+        try {
+            localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
+            console.warn("تم توفير مساحة بحذف صور مانيكان اختيارية فقط. الصور المحذوفة:", removed);
+            return true;
+        } catch (secondError) {
+            console.error("تعذر حفظ الطلب حتى بعد تنظيف صور المانيكان الاختيارية.", {
+                firstError, secondError, removed,
+                localStorageUsage: (() => {
+                    let bytes = 0;
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const key = localStorage.key(i);
+                        bytes += (key.length + (localStorage.getItem(key) || "").length) * 2;
+                    }
+                    return Math.round(bytes / 1024) + " KB";
+                })()
+            });
+            const error = new Error(
+                "مساحة التخزين المحلية ممتلئة. تم حذف صور المانيكان المولّدة فقط مع الإبقاء على المقاسات والطلبات. " +
+                "لا تزال المساحة غير كافية؛ صدّر نسخة احتياطية من الطلبات ثم أزل ملفات/بيانات قديمة غير لازمة من هذا الجهاز."
+            );
+            error.name = "QuotaExceededError";
+            throw error;
+        }
     }
 }
 
@@ -7145,140 +7166,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   else markRequiredFields();
 })();
 </script>
-  <!-- إعدادات Firebase -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, doc, onSnapshot, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBwVnhkL_czY0i1Jqx6ag2-wtg3TG7ea14",
-    authDomain: "xpower-sync.firebaseapp.com",
-    projectId: "xpower-sync",
-    storageBucket: "xpower-sync.firebasestorage.app",
-    messagingSenderId: "990795504142",
-    appId: "1:990795504142:web:caa86fd11c411bfe8bba5f"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  
-  window.db = db;
-  window.firestoreFuncs = { collection, addDoc, doc, onSnapshot, setDoc, updateDoc };
-</script>
-    <script>
-// لتحميل الطلبات من السحابة عند فتح الموقع
-function listenToCloudOrders() {
-    if (!window.db) {
-        console.log("Firebase لم يتم تحميله بعد، سيتم المحاولة لاحقاً...");
-        return;
-    }
-    const { collection, onSnapshot } = window.firestoreFuncs;
-    
-    onSnapshot(collection(window.db, "orders"), (snapshot) => {
-        const cloudOrders = [];
-        snapshot.forEach(doc => {
-            cloudOrders.push({ id: doc.id, ...doc.data() });
-        });
-        
-        if (typeof orders !== 'undefined') {
-            orders = cloudOrders;
-            if (typeof renderOrders === 'function') renderOrders(); 
-            if (typeof displayOrders === 'function') displayOrders();
-            if (typeof updateUI === 'function') updateUI();
-        }
-        console.log("تم التحديث من السحابة:", cloudOrders.length, "طلب");
-    });
-}
-
-// تشغيل المزامنة بعد تحميل الصفحة
-window.addEventListener('load', () => {
-    setTimeout(listenToCloudOrders, 2000); 
-});
-</script>
-    <script>
-// لتحميل الطلبات من السحابة عند فتح الموقع
-function listenToCloudOrders() {
-    if (!window.db) {
-        console.log("Firebase لم يتم تحميله بعد، سيتم المحاولة لاحقاً...");
-        return;
-    }
-    const { collection, onSnapshot } = window.firestoreFuncs;
-    
-    onSnapshot(collection(window.db, "orders"), (snapshot) => {
-        const cloudOrders = [];
-        snapshot.forEach(doc => {
-            cloudOrders.push({ id: doc.id, ...doc.data() });
-        });
-        
-        if (typeof orders !== 'undefined') {
-            orders = cloudOrders;
-            if (typeof renderOrders === 'function') renderOrders(); 
-            if (typeof displayOrders === 'function') displayOrders();
-            if (typeof updateUI === 'function') updateUI();
-        }
-        console.log("تم التحديث من السحابة:", cloudOrders.length, "طلب");
-    });
-}
-
-// تشغيل المزامنة بعد تحميل الصفحة
-window.addEventListener('load', () => {
-    setTimeout(listenToCloudOrders, 2000); 
-});
-</script>
-    <!-- ========================================== -->
-<!-- كود Firebase الشامل للمزامنة السحابية      -->
-<!-- ========================================== -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, doc, onSnapshot, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBwVnhkL_czY0i1Jqx6ag2-wtg3TG7ea14",
-    authDomain: "xpower-sync.firebaseapp.com",
-    projectId: "xpower-sync",
-    storageBucket: "xpower-sync.firebasestorage.app",
-    messagingSenderId: "990795504142",
-    appId: "1:990795504142:web:caa86fd11c411bfe8bba5f"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  
-  // نضع الدوال في النطاق العام (Global) لكي يستخدمها الموقع
-  window.db = db;
-  window.firestoreFuncs = { collection, addDoc, doc, onSnapshot, setDoc, updateDoc, deleteDoc };
-
-  // دالة الحفظ السحابي (تتجاوز الحفظ المحلي القديم)
-  window.saveOrdersToCloud = async function(ordersArray) {
-      try {
-          for (let order of ordersArray) {
-              if (!order.firebaseId) {
-                  const docRef = await addDoc(collection(db, "orders"), order);
-                  order.firebaseId = docRef.id;
-              } else {
-                  await setDoc(doc(db, "orders", order.firebaseId), order);
-              }
-          }
-          console.log("✅ تم الحفظ في السحابة بنجاح");
-          return true;
-      } catch (e) {
-          console.error("❌ خطأ في الحفظ السحابي:", e);
-          return false;
-      }
-  };
-
-  // دالة المزامنة التلقائية (تسمع للتغييرات من الأجهزة الأخرى)
-  window.listenToCloud = function(onUpdateCallback) {
-      onSnapshot(collection(db, "orders"), (snapshot) => {
-          const cloudOrders = [];
-          snapshot.forEach((doc) => {
-              cloudOrders.push({ id: doc.id, ...doc.data() });
-          });
-          onUpdateCallback(cloudOrders);
-      });
-  };
-</script>
-    <!-- ===== كود المزامنة التلقائية (اعتراض localStorage) ===== -->
+<!-- ===== كود المزامنة التلقائية (اعتراض localStorage) ===== -->
 <script>
 window.addEventListener('load', () => {
     if (!window.FB || !window.FB.ready) return;
