@@ -2,27 +2,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- ===== إعدادات Firebase ===== -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyCa2I08wmNFWG37agpooxxvc1kwz_Yeu1Y",
-    authDomain: "xpower-919dc.firebaseapp.com",
-    databaseURL: "https://xpower-919dc-default-rtdb.firebaseio.com",
-    projectId: "xpower-919dc",
-    storageBucket: "xpower-919dc.firebasestorage.app",
-    messagingSenderId: "673586673644",
-    appId: "1:673586673644:web:f3ba825a03708606d472c9"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-
-  window.FB = { db, ref, onValue, set, ready: true };
-  console.log('✅ Firebase initialized');
-</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>نظام تتبع الملابس والتفصيل</title>
@@ -7166,56 +7145,204 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   else markRequiredFields();
 })();
 </script>
-<!-- ===== الحل النهائي: إعادة تحميل دورية ===== -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyCa2I08wmNFWG37agpooxxvc1kwz_Yeu1Y",
-    authDomain: "xpower-919dc.firebaseapp.com",
-    databaseURL: "https://xpower-919dc-default-rtdb.firebaseio.com",
-    projectId: "xpower-919dc",
-    storageBucket: "xpower-919dc.firebasestorage.app",
-    messagingSenderId: "673586673644",
-    appId: "1:673586673644:web:f3ba825a03708606d472c9"
-  };
+<!-- ============ Firebase Cloud Sync (مزامنة سحابية + مؤشر الاتصال) ============ -->
+<script type="module" id="xpowerCloudSync">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
+/* ▼▼▼ الصق إعدادات Firebase الخاصة بك هنا (Project settings ← Your apps ← Config) ▼▼▼ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBH7bE1CZRKRZKWz40Gedx3dfJ5yBGUIsA",
+  authDomain: "xpower-919dc.firebaseapp.com",
+  databaseURL: "https://xpower-919dc-default-rtdb.firebaseio.com",
+  projectId: "xpower-919dc",
+  storageBucket: "xpower-919dc.firebasestorage.app",
+  messagingSenderId: "268935714581",
+  appId: "1:268935714581:web:ed76c04bb6f7b6c7923b1c",
+  measurementId: "G-XLH8VHS3E5"
+};
+/* ▲▲▲ ─────────────────────────────────────────────────────────────────── ▲▲▲ */
 
-  // 1. مزامنة الطلبات (Orders)
-  const ordersRef = ref(db, 'orders');
-  onValue(ordersRef, (snapshot) => {
-    const data = snapshot.val();
-    if (data) {
-      localStorage.setItem('orders', JSON.stringify(data));
+const COLL="xpower_sync", CHUNK=250000, DEV=Math.random().toString(36).slice(2,10);
+const ARR=["garment_depts","garment_employees","garment_accounts","garment_orders"];
+const OBJ=["garment_measurement_forms_v26","garment_measurement_forms_v24","garment_measurements_v1"];
+const NUM="garment_next_invoice_number_v1";
+const KEYS=new Set([...ARR,...OBJ,NUM]);
+const oSet=Storage.prototype.setItem, oRem=Storage.prototype.removeItem;
+const known=new Map(), parts=new Map();
+let db,col,applying=false,ready=false,pushing=false,again=false,timer=null,renderT=null;
+const st={cfg:true,fromCache:true,pending:false,got:false,err:"",last:null};
+
+/* ---------- مؤشر الحالة ---------- */
+const badge=document.createElement("div");
+badge.id="cloudSyncBadge";
+badge.style.cssText="position:fixed;top:8px;left:8px;z-index:2147483000;font:700 12px/1.4 system-ui,Tahoma,sans-serif;padding:6px 12px;border-radius:999px;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);direction:rtl;cursor:default;max-width:80vw";
+function paint(){
+  let t,c;
+  if(!st.cfg){t="⚠️ لم يتم ضبط Firebase — يعمل محلياً فقط";c="#6b7280";}
+  else if(st.err){t="⚠️ "+st.err;c="#b91c1c";}
+  else if(!navigator.onLine||(st.got&&st.fromCache)){t="🔴 غير متصل — التغييرات محفوظة وسترفع تلقائياً";c="#dc2626";}
+  else if(!st.got){t="🟡 جارٍ الاتصال…";c="#d97706";}
+  else if(st.pending){t="🟡 جارٍ المزامنة…";c="#d97706";}
+  else{t="🟢 متصل — مزامنة تلقائية";c="#16a34a";}
+  badge.textContent=t;badge.style.background=c;
+  badge.title=st.last?("آخر مزامنة: "+st.last.toLocaleTimeString("ar-SA")):"";
+}
+(document.body||document.documentElement).appendChild(badge);
+addEventListener("online",paint);addEventListener("offline",paint);paint();
+
+/* ---------- تحويل البيانات المحلية إلى عناصر مستقلة ---------- */
+const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
+const isObj=v=>v&&typeof v==="object"&&!Array.isArray(v);
+function localEntities(){
+  const m=new Map();
+  ARR.forEach(k=>{const a=rd(k,[]);if(Array.isArray(a))a.forEach(it=>{if(it&&it.id!=null)m.set(JSON.stringify(["A",k,String(it.id)]),JSON.stringify(it))})});
+  OBJ.forEach(k=>{const o=rd(k,{});if(!isObj(o))return;
+    for(const [t,v] of Object.entries(o)){
+      if(isObj(v)){for(const [s,sv] of Object.entries(v))m.set(JSON.stringify(["O",k,t,s]),JSON.stringify(sv));}
+      else m.set(JSON.stringify(["S",k,t]),JSON.stringify(v));
+    }});
+  const n=localStorage.getItem(NUM);if(n!=null)m.set(JSON.stringify(["N",NUM]),String(n));
+  return m;
+}
+
+/* ---------- تطبيق تغييرات السحابة على الجهاز ---------- */
+function applyChanges(ch){
+  const touched=new Set(),arrs={},objs={};
+  for(const [eid,json] of ch){
+    const p=JSON.parse(eid),t=p[0],k=p[1];
+    if(t==="A"){
+      const a=arrs[k]||(arrs[k]=rd(k,[]));const i=a.findIndex(x=>x&&String(x.id)===p[2]);
+      if(json===null){if(i>=0)a.splice(i,1);}
+      else{const it=JSON.parse(json);if(i>=0)a[i]=it;else if(k==="garment_orders")a.unshift(it);else a.push(it);}
+      touched.add(k);
+    }else if(t==="O"){
+      const o=objs[k]||(objs[k]=rd(k,{}));
+      if(json===null){if(isObj(o[p[2]]))delete o[p[2]][p[3]];}
+      else{if(!isObj(o[p[2]]))o[p[2]]={};o[p[2]][p[3]]=JSON.parse(json);}
+      touched.add(k);
+    }else if(t==="S"){
+      const o=objs[k]||(objs[k]=rd(k,{}));
+      if(json===null)delete o[p[2]];else o[p[2]]=JSON.parse(json);
+      touched.add(k);
+    }else if(t==="N"&&json!==null){
+      if(Number(json)>(Number(localStorage.getItem(NUM))||0)){applying=true;try{oSet.call(localStorage,NUM,String(json));}finally{applying=false;}}
     }
-  });
+  }
+  applying=true;
+  try{touched.forEach(k=>oSet.call(localStorage,k,JSON.stringify(arrs[k]||objs[k])));}finally{applying=false;}
+  refreshApp(touched);
+}
+function refreshApp(touched){
+  try{
+    if(touched.has("garment_depts"))departments=loadArray(STORAGE.depts,DEFAULT_DEPARTMENTS);
+    if(touched.has("garment_employees"))employees=loadArray(STORAGE.employees,DEFAULT_EMPLOYEES);
+    if(touched.has("garment_accounts")){accounts=loadArray(STORAGE.accounts,[]);if(typeof normalizeAccount==="function")accounts=accounts.map(normalizeAccount).filter(Boolean);}
+    if(touched.has("garment_orders"))orders=loadArray(STORAGE.orders,[]);
+  }catch(e){console.warn("sync refresh",e);}
+  clearTimeout(renderT);
+  let tries=0;
+  (function go(){
+    renderT=setTimeout(()=>{
+      const a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(quickOrderSearch|searchInput)$/.test(a.id);
+      if(typing&&tries++<10)return go();
+      try{
+        if(typeof loggedInAccount==="undefined"||!loggedInAccount)return;
+        applyPermissionsUI();updateDropdowns();render();
+        if(touched.has("garment_depts"))renderDepartmentTable();
+        if(touched.has("garment_employees"))renderEmployeeTable();
+        if(touched.has("garment_accounts"))renderUsersTable();
+      }catch(e){console.warn("sync render",e);}
+    },400);
+  })();
+}
 
-  // 2. حفظ أي تغيير محلي إلى Firebase
-  const originalSetItem = localStorage.setItem;
-  localStorage.setItem = function(key, value) {
-    originalSetItem.apply(this, arguments);
-    if (key === 'orders') {
-      try {
-        const jsonData = JSON.parse(value);
-        set(ref(db, 'orders'), jsonData);
-      } catch (e) {}
-    }
-  };
+/* ---------- الرفع إلى Firebase ---------- */
+const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const did=(e,i)=>b64(e)+"."+i;
+function splitChunks(j){
+  const out=[];let i=0;
+  do{let end=Math.min(i+CHUNK,j.length);
+    if(end<j.length){const c=j.charCodeAt(end-1);if(c>=0xD800&&c<=0xDBFF)end--;}
+    out.push(j.slice(i,end));i=end;}while(i<j.length);
+  return out;
+}
+function writeEntity(e,j){
+  const old=parts.get(e),oldN=old?Math.max(...old.keys())+1:0,b=writeBatch(db);
+  if(j===null){if(old)for(const i of old.keys())b.delete(doc(col,did(e,i)));}
+  else{
+    const ch=splitChunks(j),ver=String(Date.now()).padStart(15,"0")+Math.random().toString(36).slice(2,6);
+    ch.forEach((s,i)=>b.set(doc(col,did(e,i)),{eid:e,i,n:ch.length,ver,part:s,dev:DEV}));
+    for(let i=ch.length;i<oldN;i++)b.delete(doc(col,did(e,i)));
+  }
+  b.commit().catch(err=>{console.error("sync write",err);known.delete(e);fail(err);});
+}
+function pushDiff(){
+  if(!ready)return;
+  if(pushing){again=true;return;}
+  pushing=true;
+  try{
+    const cur=localEntities();
+    for(const [e,j] of cur)if(known.get(e)!==j){known.set(e,j);writeEntity(e,j);}
+    for(const e of [...known.keys()])if(!cur.has(e)){known.delete(e);writeEntity(e,null);}
+  }finally{pushing=false;}
+  if(again){again=false;pushDiff();}
+}
+function schedule(){clearTimeout(timer);timer=setTimeout(pushDiff,700);}
+Storage.prototype.setItem=function(k){const r=oSet.apply(this,arguments);if(this===localStorage&&KEYS.has(k)&&!applying)schedule();return r;};
+Storage.prototype.removeItem=function(k){const r=oRem.apply(this,arguments);if(this===localStorage&&KEYS.has(k)&&!applying)schedule();return r;};
 
-  // 3. إعادة تحميل الصفحة كل 10 ثوانٍ (لضمان تحديث الواجهة)
-  // هذا هو "السحر" الذي سيجعل المزامنة تعمل حتى لو كان الكود به أخطاء
-  setInterval(() => {
-    // فقط إذا كانت الصفحة مفتوحة (وليس في الخلفية)
-    if (!document.hidden) {
-      window.location.reload();
-    }
-  }, 10000); // 10000 مللي ثانية = 10 ثوانٍ
+function fail(err){
+  st.err=err&&err.code==="permission-denied"?"قواعد Firebase (Rules) تمنع المزامنة":"خطأ في المزامنة: "+(err&&err.code||err);
+  paint();
+}
 
-  console.log('✅ المزامنة القسرية جاهزة!');
+/* ---------- الاستماع للتغييرات من الأجهزة الأخرى ---------- */
+function start(){
+  const snapOpts={includeMetadataChanges:true};
+  onSnapshot(col,snapOpts,snap=>{
+    st.got=true;st.err="";st.fromCache=snap.metadata.fromCache;st.pending=snap.metadata.hasPendingWrites;
+    if(!snap.metadata.fromCache){st.last=new Date();}
+    const dirty=new Set();
+    snap.docChanges().forEach(c=>{
+      const d=c.doc.data(),e=d.eid;let m=parts.get(e);
+      if(c.type==="removed"){if(m){m.delete(d.i);if(!m.size)parts.delete(e);}}
+      else{if(!m)parts.set(e,m=new Map());m.set(d.i,{ver:d.ver,n:d.n,part:d.part});}
+      dirty.add(e);
+    });
+    const ch=new Map();
+    dirty.forEach(e=>{
+      const m=parts.get(e);let json=null;
+      if(m){
+        let ver="";m.forEach(p=>{if(p.ver>ver)ver=p.ver;});
+        const arr=[...m.entries()].filter(x=>x[1].ver===ver);
+        if(arr.length<arr[0][1].n)return;           // لم تكتمل أجزاء هذا العنصر بعد
+        arr.sort((a,b)=>a[0]-b[0]);json=arr.map(x=>x[1].part).join("");
+      }
+      if(json===null?known.has(e):known.get(e)!==json){
+        ch.set(e,json);json===null?known.delete(e):known.set(e,json);
+      }
+    });
+    if(ch.size)applyChanges(ch);
+    if(!ready&&(!snap.metadata.fromCache||!navigator.onLine)){ready=true;pushDiff();}
+    paint();
+  },fail);
+  setTimeout(()=>{if(!ready){ready=true;pushDiff();}},6000);   // لا ننتظر الخادم أكثر من 6 ثوانٍ
+}
+
+(async function init(){
+  if(!FIREBASE_CONFIG.apiKey||/^PASTE/.test(FIREBASE_CONFIG.apiKey)||/^PASTE/.test(FIREBASE_CONFIG.projectId)){st.cfg=false;paint();return;}
+  try{
+    const app=initializeApp(FIREBASE_CONFIG);
+    try{await Promise.race([signInAnonymously(getAuth(app)),new Promise(r=>setTimeout(r,5000))]);}
+    catch(e){console.warn("Anonymous auth غير مفعل:",e&&e.code);}
+    db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+    col=collection(db,COLL);
+    start();
+  }catch(e){console.error(e);fail(e);}
+})();
 </script>
-</script>
+
 </body>
-</html>
