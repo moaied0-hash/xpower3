@@ -1,4 +1,4 @@
-<!-- Updated build: WhatsApp click-to-chat + mannequin previews in employee task stages -->
+<!-- Updated build: cloud attachments fallback (RTDB) + voice notes + WhatsApp employee picker + fit-to-screen zoom -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -894,7 +894,7 @@ button[onclick="searchOrderFromDashboard()"] i {
   #employeeTaskList .v73-task-delivery strong{font-size:16px!important}
 }
 </style>
-\n<style id="women-employee-task-transfer-v74">
+<style id="women-employee-task-transfer-v74">
 .v74-task-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .v74-task-actions .v72-task-detail{margin:0}
 .v74-women-transfer{border:1px solid #e7b7c8;background:#fceaf0;color:#923b5a;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:900;min-height:38px}
@@ -922,7 +922,7 @@ button[onclick="searchOrderFromDashboard()"] i {
   #employeeTaskList .v75-task-created strong{font-size:15px!important}
 }
 </style>
-\n<style id="formal-primary-order-dates-v80">
+<style id="formal-primary-order-dates-v80">
 /* المواعيد الأساسية: عرض رسمي وبارز وموحد في جميع شاشات ومراحل الطلب */
 .order-dates-shared{
   direction:rtl;display:block!important;width:100%;max-width:520px;box-sizing:border-box;
@@ -1067,6 +1067,79 @@ main .grid .bg-white{box-shadow:0 5px 18px rgba(30,64,175,.045)}
   color:#fff!important;
 }
 </style>
+<!-- ===== Firebase SDK (المزامنة بين الأجهزة) ===== -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+/* ▼▼▼ الصق هنا إعدادات مشروع Firebase الخاص بهذا البرنامج ▼▼▼ */
+const firebaseConfig = {
+    apiKey: "AIzaSyCT5MymrVdRx3PDxIdxLB_62l9ZsWEC8ww",
+    authDomain: "xpower-fbe60.firebaseapp.com",
+    databaseURL: "https://xpower-fbe60-default-rtdb.firebaseio.com",
+    projectId: "xpower-fbe60",
+    storageBucket: "xpower-fbe60.firebasestorage.app",
+    messagingSenderId: "475799263676",
+    appId: "1:475799263676:web:75158efc9433fbf4d533b9"
+};
+/* ▲▲▲ ─────────────────────────────────────────────── ▲▲▲ */
+
+if (String(firebaseConfig.apiKey).startsWith("PASTE")) {
+    window.FB_ERROR = "لم يتم وضع إعدادات Firebase";
+    window.dispatchEvent(new CustomEvent("firebase-missing"));
+} else {
+    try {
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        await signInAnonymously(getAuth(app));
+        let storageApi = null;
+        try {
+            const st = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js");
+            const storage = st.getStorage(app);
+            storageApi = {
+                upload: async (path, blob, contentType) => {
+                    const r = st.ref(storage, path);
+                    await st.uploadBytes(r, blob, { contentType: contentType || blob.type || "application/octet-stream" });
+                    return await st.getDownloadURL(r);
+                },
+                remove: async (path) => { await st.deleteObject(st.ref(storage, path)); }
+            };
+        } catch (e) { console.warn("Firebase Storage unavailable:", e); }
+        window.FB = { db, ref, onValue, update, get, storageApi, ready: true };
+        window.dispatchEvent(new CustomEvent("firebase-ready"));
+    } catch (e) {
+        console.error("Firebase init/auth failed:", e);
+        window.FB_ERROR = e && e.message ? e.message : String(e);
+        window.dispatchEvent(new CustomEvent("firebase-missing"));
+    }
+}
+</script>
+
+<style id="xpFitScreen">
+html.xp-fit body{zoom:var(--xp-zoom,1)}
+.xp-box{max-height:94vh;overflow-y:auto}
+#xpZoomCtl{position:fixed;left:10px;bottom:10px;z-index:2147483001;display:flex;gap:4px;background:rgba(15,23,42,.8);border-radius:10px;padding:4px}
+#xpZoomCtl button{border:0;background:transparent;color:#fff;font-weight:800;font-size:13px;padding:4px 8px;cursor:pointer;border-radius:6px}
+#xpZoomCtl button:hover{background:rgba(255,255,255,.15)}
+@media print{#xpZoomCtl{display:none}}
+</style>
+<script id="xpFitScreenJs">
+(function(){
+  var KEY="xp_ui_zoom";
+  function auto(){var w=window.innerWidth,h=window.innerHeight;if(w<900)return 1;var z=Math.min(1,w/1600,h/950);return Math.max(.7,Math.round(z*100)/100);}
+  function get(){var v=parseFloat(localStorage.getItem(KEY));return isFinite(v)&&v>0?v:null;}
+  function apply(){var z=get()||auto();var r=document.documentElement;r.classList.add("xp-fit");r.style.setProperty("--xp-zoom",z);var l=document.getElementById("xpZoomVal");if(l)l.textContent=Math.round(z*100)+"%";}
+  window.xpZoomStep=function(d){var z=(get()||auto())+d;z=Math.min(1.3,Math.max(.6,Math.round(z*100)/100));localStorage.setItem(KEY,z);apply();};
+  window.xpZoomAuto=function(){localStorage.removeItem(KEY);apply();};
+  apply(); window.addEventListener("resize",apply);
+  document.addEventListener("DOMContentLoaded",function(){
+    var c=document.createElement("div");c.id="xpZoomCtl";c.title="حجم العرض";
+    c.innerHTML='<button type="button" onclick="xpZoomStep(-0.05)" aria-label="تصغير">−</button><button type="button" id="xpZoomVal" onclick="xpZoomAuto()" title="ضبط تلقائي"></button><button type="button" onclick="xpZoomStep(0.05)" aria-label="تكبير">+</button>';
+    document.body.appendChild(c);apply();
+  });
+})();
+</script>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
 <div id="loginScreen">
@@ -1105,6 +1178,7 @@ main .grid .bg-white{box-shadow:0 5px 18px rgba(30,64,175,.045)}
                 <button type="button" id="langEnBtn" onclick="setLanguage('en')" class="px-2 py-1 rounded text-[11px] font-bold text-white hover:bg-blue-600">English</button>
             </div>
             <span id="currentUserBadge" class="bg-blue-700 text-white text-xs rounded-lg px-3 py-2"></span>
+            <button type="button" id="changePasswordBtn" onclick="openChangePasswordModal()" class="bg-blue-700 hover:bg-blue-800 text-white p-2 rounded-lg text-sm flex items-center gap-1" title="تغيير كلمة المرور">🔑 كلمة المرور</button>
             <button id="manageBtn" onclick="toggleManagementModal(true)" class="hidden bg-blue-800 hover:bg-blue-900 text-white p-2 rounded-lg text-sm items-center gap-1">
                 <i data-lucide="settings" class="w-4 h-4"></i> الإدارة والصلاحيات
             </button>
@@ -2164,7 +2238,7 @@ async function loginAsync() {
     let valid = false;
     if (typeof account.password === "string" && account.password === password) valid = true;
     if (!valid && account.passwordHash) valid = account.passwordHash === await hashPassword(password);
-    if (!valid && username === "admin" && password === "1234") valid = true;
+    if (!valid && username === "admin" && password === "1234" && !account.password && !account.passwordHash) valid = true;
 
     if (!valid) {
         if (error) { error.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة."; error.classList.remove("hidden"); }
@@ -2189,6 +2263,7 @@ async function loginAsync() {
     applyPermissionsUI();
     updateDropdowns();
     render();
+    setTimeout(()=>{ try{ if(typeof xpAfterLogin==="function") xpAfterLogin(password); }catch(e){ console.warn(e); } }, 600);
 }
 
 function logout() {
@@ -2382,6 +2457,13 @@ function saveEmployee(e) {
     const phone=document.getElementById("empPhoneInput")?.value.trim();
     const dept=document.getElementById("empDeptInput")?.value;
     if(!name||!dept)return;
+    {
+        const nn=normalizeAssigneeText(name);
+        if(employees.some(x=>normalizeAssigneeText(x.name)===nn && String(x.id)!==String(id||""))){
+            alert("يوجد موظف بنفس الاسم بالفعل ("+name+").\nاستخدم اسماً مميزاً (مثل إضافة الاسم الثاني أو الكنية) حتى لا تختلط الحسابات والطلبات.");
+            return;
+        }
+    }
 
     if(id){
         const emp=employees.find(x=>x.id===id);
@@ -2510,6 +2592,10 @@ async function saveUserAccount(e){
     if(!username)return;
 
     if(accounts.some(a=>a.username===username&&a.id!==id)){alert("اسم المستخدم مستخدم بالفعل.");return;}
+    if(employeeId && accounts.some(a=>String(a.employeeId)===String(employeeId)&&a.id!==id)){
+        alert("هذا الموظف لديه حساب بالفعل. عدّل حسابه الحالي بدلاً من إنشاء حساب جديد.");
+        return;
+    }
 
     const emp=employees.find(e=>String(e.id)===String(employeeId));
     if(id){
@@ -2779,9 +2865,51 @@ function showOrderApprovalWhatsAppPrompt(orderId){
 function openEmployeeTaskWhatsApp(orderId){
     if(!hasPermission(PERMISSIONS.msgEmployeeTransfer)){alert("ليس لديك صلاحية إرسال رسالة تحويل المهمة للموظف.");return;}
     const o=orders.find(x=>String(x.id)===String(orderId)); if(!o)return;
-    const emp=employees.find(x=>String(x.id)===String(o.assignedToEmployeeId));
-    if(!emp){alert("لم يتم العثور على الموظف المسؤول عن المهمة.");return;}
-    openTrackedWhatsApp(orderId,"employeeTransfer",emp.phone,employeeTaskMessage(o,emp));
+    xpEmpPickOrderId=o.id;
+    let m=document.getElementById("xpEmpPickModal");
+    if(!m){
+        m=document.createElement("div"); m.id="xpEmpPickModal"; m.className="xp-modal";
+        m.innerHTML=`<div class="xp-box" style="max-width:520px">
+          <h3>💬 إرسال المهمة عبر واتساب</h3><div class="xp-sub" id="xpEmpPickSub"></div>
+          <input id="xpEmpPickSearch" type="text" placeholder="ابحث باسم الموظف أو القسم أو الجوال..." oninput="xpRenderEmpPick()" style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;margin-bottom:8px">
+          <div id="xpEmpPickList" style="max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px"></div>
+          <div class="xp-row" style="margin-top:12px"><button type="button" class="xp-btn gray" onclick="xpClose('xpEmpPickModal')">إغلاق</button></div>
+        </div>`;
+        m.addEventListener("click",e=>{if(e.target===m)xpClose("xpEmpPickModal");});
+        document.body.appendChild(m);
+    }
+    document.getElementById("xpEmpPickSub").textContent=`الفاتورة: ${o.inv||"-"} — العميل: ${o.customer||"-"} · اختر الموظف المراد إرسال الرسالة له`;
+    document.getElementById("xpEmpPickSearch").value="";
+    xpRenderEmpPick();
+    xpOpen("xpEmpPickModal");
+}
+var xpEmpPickOrderId=null;
+function xpEmpDeptName(d){const x=(departments||[]).find(z=>String(z.id)===String(d)||String(z.name)===String(d));return x?x.name:(d||"");}
+function xpRenderEmpPick(){
+    const o=orders.find(x=>String(x.id)===String(xpEmpPickOrderId)); const box=document.getElementById("xpEmpPickList"); if(!o||!box)return;
+    const q=String(document.getElementById("xpEmpPickSearch")?.value||"").trim().toLowerCase();
+    const assigned=String(o.assignedToEmployeeId||"");
+    let list=(employees||[]).slice().sort((a,b)=>(String(b.id)===assigned)-(String(a.id)===assigned)||String(a.name||"").localeCompare(String(b.name||""),"ar"));
+    if(q) list=list.filter(e=>[e.name,xpEmpDeptName(e.dept),e.phone].some(v=>String(v||"").toLowerCase().includes(q)));
+    if(!list.length){box.innerHTML=`<div class="text-center text-slate-400 text-sm py-6">لا يوجد موظفون مطابقون.</div>`;return;}
+    const sent=(o.whatsappMessages&&o.whatsappMessages.employeeTransferTo)||{};
+    box.innerHTML=list.map(e=>{
+        const ok=!!(typeof normalizeWhatsAppNumber==="function"?normalizeWhatsAppNumber(e.phone):e.phone)&&String(normalizeWhatsAppNumber(e.phone)).length>=10;
+        const isA=String(e.id)===assigned; const was=sent[String(e.id)];
+        return `<button type="button" ${ok?"":"disabled"} onclick="xpSendEmpTask('${esc(e.id)}')" style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:right;padding:10px 12px;border-radius:12px;border:1px solid ${isA?"#34d399":"#e2e8f0"};background:${isA?"#ecfdf5":"#fff"};cursor:${ok?"pointer":"not-allowed"};opacity:${ok?1:.55}">
+          <span style="min-width:0"><span style="display:block;font-weight:800;font-size:14px;color:#0f172a">${esc(e.name||"-")}${isA?` <span style="font-size:10px;background:#059669;color:#fff;border-radius:999px;padding:2px 8px;margin-right:4px">المسؤول الحالي</span>`:""}</span>
+          <span style="display:block;font-size:11px;color:#64748b;margin-top:2px">${esc(xpEmpDeptName(e.dept))}${e.phone?" · "+esc(e.phone):" · لا يوجد رقم جوال"}${was?" · ✓ أُرسلت "+esc(formatDateTime(was)):""}</span></span>
+          <span style="flex-shrink:0;background:${ok?"#059669":"#94a3b8"};color:#fff;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800">واتساب</span></button>`;
+    }).join("");
+}
+function xpSendEmpTask(empId){
+    const o=orders.find(x=>String(x.id)===String(xpEmpPickOrderId)); if(!o)return;
+    const emp=employees.find(x=>String(x.id)===String(empId)); if(!emp)return;
+    if(openTrackedWhatsApp(o.id,"employeeTransfer",emp.phone,employeeTaskMessage(o,emp))){
+        const t=getOrderMessageTracking(o); t.employeeTransferTo=t.employeeTransferTo||{}; t.employeeTransferTo[String(emp.id)]=new Date().toISOString();
+        if(t.employeeTransfer){t.employeeTransfer.toName=emp.name||"";}
+        saveOrders(); xpRenderEmpPick();
+    }
 }
 function openCustomerDeliveryWhatsApp(orderId){
     if(!hasPermission(PERMISSIONS.deliver)){alert("ليس لديك صلاحية إرسال رسالة التسليم النهائي للعميل.");return;}
@@ -2894,6 +3022,7 @@ function openAttachmentsDB(){
 }
 
 async function saveOrderAttachment(orderId,file,kind){
+    if(typeof xpMaybeCompressImage==="function") file=await xpMaybeCompressImage(file);
     const db=await openAttachmentsDB();
     const id=`ATT-${orderId}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
     const meta={id,orderId:String(orderId),name:file.name,type:file.type||"",size:file.size||0,kind,createdAt:new Date().toISOString()};
@@ -2904,6 +3033,7 @@ async function saveOrderAttachment(orderId,file,kind){
         tx.onerror=()=>reject(tx.error||new Error("تعذر حفظ المرفق"));
     });
     db.close();
+    try{ const up=(typeof cloudUploadAttachment==="function")?await cloudUploadAttachment(meta,file):null; if(up){ meta.url=up.url; meta.path=up.path; } }catch(err){ console.warn("cloud upload failed (kept locally)",err); }
     return meta;
 }
 
@@ -3221,6 +3351,7 @@ async function deleteSelectedOrderAttachments(orderId, ids){
 
     try{
         for(const id of selected){
+            try{ const mm=(Array.isArray(o.attachments)?o.attachments:[]).find(x=>String(x.id)===String(id)); if(mm&&mm.path&&typeof cloudDeleteAttachment==="function") await cloudDeleteAttachment(mm.path); }catch(_){}
             await deleteOrderAttachmentFromDB(id);
             const url=attachmentObjectUrls.get(id);
             if(url){ URL.revokeObjectURL(url); attachmentObjectUrls.delete(id); }
@@ -3307,9 +3438,12 @@ async function replaceOrderAttachment(orderId,id){
             });
             await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("تعذر تحديث المرفق"));});
             db.close();
+            let cloud=null;
+            try{ if(typeof cloudUploadAttachment==="function") cloud=await cloudUploadAttachment({id:meta.id,orderId:o.id,name:file.name},file); }catch(err){ console.warn("cloud replace upload failed",err); }
+            if(meta.path&&typeof cloudDeleteAttachment==="function"){ try{ await cloudDeleteAttachment(meta.path); }catch(_){} }
             const idx=o.attachments.findIndex(m=>String(m.id)===String(id));
             if(idx>=0){
-                o.attachments[idx]={...o.attachments[idx],name:file.name,type:file.type||meta.type||"",size:file.size||0,kind:newKind,updatedAt:new Date().toISOString()};
+                o.attachments[idx]={...o.attachments[idx],name:file.name,type:file.type||meta.type||"",size:file.size||0,kind:newKind,updatedAt:new Date().toISOString(),url:cloud?cloud.url:null,path:cloud?cloud.path:null};
             }
             const oldUrl=attachmentObjectUrls.get(String(id));
             if(oldUrl){URL.revokeObjectURL(oldUrl);attachmentObjectUrls.delete(String(id));}
@@ -3341,10 +3475,8 @@ async function renderExistingEditAttachments(orderId){
     const rows=[];
     for(const meta of metas){
         try{
-            const stored=await getOrderAttachment(meta.id);
-            if(!stored?.blob) continue;
-            let url=attachmentObjectUrls.get(String(meta.id));
-            if(!url){ url=URL.createObjectURL(stored.blob); attachmentObjectUrls.set(String(meta.id),url); }
+            const url=await xpAttachmentUrl(meta);
+            if(!url){ rows.push(xpMissingAttachmentHtml(meta)); continue; }
             const type=String(meta.type||"").toLowerCase();
             const isImage=meta.kind==="image"||type.startsWith("image/");
             const isVideo=meta.kind==="video"||type.startsWith("video/");
@@ -3383,10 +3515,8 @@ async function showOrderAttachments(orderId){
     const groups={images:[],videos:[],audio:[],files:[]};
     for(const meta of metas){
         try{
-            const stored=await getOrderAttachment(meta.id);
-            if(!stored?.blob)continue;
-            const url=URL.createObjectURL(stored.blob);
-            attachmentObjectUrls.set(String(meta.id),url);
+            const url=await xpAttachmentUrl(meta);
+            if(!url){ groups.files.push(xpMissingAttachmentHtml(meta)); continue; }
             const type=String(meta.type||"").toLowerCase();
             const isImage=meta.kind==="image" || type.startsWith("image/");
             const isVideo=meta.kind==="video" || type.startsWith("video/");
@@ -3771,7 +3901,7 @@ function openEditOrderModal(orderId){
 
     const o=orders.find(x=>String(x.id)===String(orderId));if(!o)return;
     if(!canEditOrder(o)){
-        alert("ليس لديك صلاحية تعديل هذا الطلب. التعديل متاح للموظف المفوض على الطلب فقط.");
+        alert("ليس لديك صلاحية تعديل الطلبات.");
         return;
     }
     document.getElementById("editOrderId").value=o.id;
@@ -3807,6 +3937,7 @@ function deleteOrder(orderId){
     const label=o.inv ? `الفاتورة ${o.inv}` : `الطلب ${o.id}`;
     if(!confirm(`هل أنت متأكد من حذف ${label}؟\n\nسيتم حذف الطلب وبياناته وسجل حركته من هذا الجهاز ولا يمكن التراجع عن العملية.`)) return;
 
+    (Array.isArray(o.attachments)?o.attachments:[]).forEach(m=>{ try{ if(m.path&&typeof cloudDeleteAttachment==="function") cloudDeleteAttachment(m.path); deleteOrderAttachmentFromDB(m.id).catch(()=>{}); }catch(_){} });
     orders=orders.filter(x=>String(x.id)!==String(orderId));
     saveOrders();
     render();
@@ -3837,10 +3968,13 @@ async function saveOrderEdits(e){
         return;
     }
 
-    const route=resolveRouteValue(document.getElementById("editAssignWorker").value);
-    if(!route || route.type!=="employee"){alert("التحويل مسموح للموظفين فقط، ولا يمكن اختيار قسم.");return;}
+    const selVal=document.getElementById("editAssignWorker").value;
+    const origVal=o.assignedToEmployeeId?("employee:"+o.assignedToEmployeeId):(o.assignedDepartment?("department:"+((departments.find(d=>d.name===o.assignedDepartment)||{}).id||"")):"");
+    const keepAssignment=(!selVal)||selVal===origVal;
+    const route=keepAssignment?null:resolveRouteValue(selVal);
+    if(!keepAssignment && (!route || route.type!=="employee")){alert("التحويل مسموح للموظفين فقط، ولا يمكن اختيار قسم.");return;}
 
-    const changed=o.assignedTo!==route.display||String(o.assignedToEmployeeId||"")!==String(route.employee?.id||"");
+    const changed=!keepAssignment&&(o.assignedTo!==route.display||String(o.assignedToEmployeeId||"")!==String(route.employee?.id||""));
     o.inv=document.getElementById("editInvNum").value.trim();
     o.referenceNumber=String(document.getElementById("editReferenceNumber")?.value||"").trim();
     o.customer=document.getElementById("editCustName").value.trim();
@@ -4264,7 +4398,7 @@ function openTaskDetails(orderId){
       <div class="bg-slate-50 rounded-xl p-3"><div class="text-xs text-slate-500">اسم العميل</div><b>${esc(o.customer||"-")}</b></div>
       <div class="bg-slate-50 rounded-xl p-3"><div class="text-xs text-slate-500">التسليم</div><b>${esc(o.delivery||"-")}</b></div>
     </div>
-    <div class="mt-3 bg-white border rounded-xl p-3"><div class="text-xs text-slate-500 mb-1">تفاصيل الطلب</div><div class="font-semibold">${esc(o.details||"لا توجد تفاصيل")}</div></div>
+    <div class="mt-3 bg-white border rounded-xl p-3"><div class="text-xs text-slate-500 mb-1">تفاصيل الطلب</div><div class="font-semibold">${esc(o.details||"لا توجد تفاصيل")}</div></div>${typeof orderNotesHtml==="function"?orderNotesHtml(o):""}
     ${taskDetailsOpenedFromAccounts?(()=>{const total=Number(o.totalAmount||0),paid=Number(o.paidAmount||0),remaining=Number(o.remainingAmount!=null?o.remainingAmount:calculateRemaining(total,paid));const money=v=>Math.round(Number(v||0)).toLocaleString("en-US")+" ريال";return `<div class="mt-3 rounded-xl border border-violet-200 bg-violet-50 p-3"><div class="font-extrabold text-violet-900 mb-2">البيانات المالية</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div class="bg-white rounded-lg p-3 border"><div class="text-xs text-slate-500">الإجمالي</div><div class="font-extrabold text-slate-800">${money(total)}</div></div><div class="bg-white rounded-lg p-3 border"><div class="text-xs text-slate-500">المدفوع</div><div class="font-extrabold text-emerald-700">${money(paid)}</div></div><div class="bg-white rounded-lg p-3 border"><div class="text-xs text-slate-500">المتبقي</div><div class="font-extrabold text-rose-700">${money(remaining)}</div></div></div></div>`})():""}
     <div class="mt-4 border-t pt-4">
       <div class="text-sm font-extrabold text-slate-700 mb-2">الإجراءات المتاحة حسب صلاحياتك</div>
@@ -4274,7 +4408,8 @@ function openTaskDetails(orderId){
         ${hasCustomerReadyMessagePermission()?`<button type="button" onclick="openCustomerReadyWhatsApp('${esc(o.id)}')" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">واتساب: إرسال رسالة بجاهزية الطلب للعميل</button>`:""}
         ${typeof measurementFormsAttachmentHtml==="function"?measurementFormsAttachmentHtml(o):""}
         ${typeof attachmentButton==="function"&&attachmentButton(o)?attachmentButton(o):""}
-        ${canEditOrder(o)?`<button type="button" onclick="closeTaskDetails();openEditOrderModal('${esc(o.id)}')" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold">✎ تعديل الطلب</button>`:""}
+        <button type="button" onclick="openAddNoteModal('${esc(o.id)}')" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">📝 إضافة ملاحظة</button>
+    ${canEditOrder(o)?`<button type="button" onclick="closeTaskDetails();openEditOrderModal('${esc(o.id)}')" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold">✎ تعديل الطلب</button>`:""}
         ${canDeleteOrder(o)?`<button type="button" onclick="closeTaskDetails();deleteOrder('${esc(o.id)}')" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-bold">🗑 حذف الطلب</button>`:""}
         ${hasPermission(PERMISSIONS.forward)?`<button type="button" onclick="closeTaskDetails();prepareForwardOrder('${esc(o.id)}')" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">↗ تحويل الطلب</button>`:""}
         ${(hasPermission(PERMISSIONS.return)&&o.history?.length>1)?`<button type="button" onclick="closeTaskDetails();openReturnModal('${esc(o.id)}')" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold">↩ إرجاع الطلب</button>`:""}
@@ -4532,11 +4667,11 @@ function formatCreationDateTime(order){
 function normalizeAssigneeText(value){
     return String(value||"")
       .normalize("NFD")
-      .replace(/[\\u064B-\\u065F\\u0670]/g,"")
+      .replace(/[\u064B-\u065F\u0670]/g,"")
       .replace(/[أإآٱ]/g,"ا")
       .replace(/ى/g,"ي")
       .replace(/[ـ]/g,"")
-      .replace(/\\s+/g," ")
+      .replace(/\s+/g," ")
       .trim()
       .toLowerCase();
 }
@@ -4545,14 +4680,20 @@ function currentEmployee(){
     const a=currentAccountFresh();
     if(!a) return null;
 
+    // الربط بمعرّف الموظف هو الأساس لأن الأسماء قد تتشابه.
+    if(a.employeeId){
+        const byId=employees.find(e=>String(e.id)===String(a.employeeId));
+        if(byId) return byId;
+    }
+
     const normCandidates=[a.employeeName,a.name].map(normalizeAssigneeText)
         .filter(v=>v && v!=="مستخدم" && v!=="user");
-    // الاسم الصريح في الحساب أولى من معرّف قديم/غير متزامن.
-    let byName=employees.find(e=>normCandidates.includes(normalizeAssigneeText(e.name)));
-    if(byName) return byName;
-
-    let byId=a.employeeId ? employees.find(e=>String(e.id)===String(a.employeeId)) : null;
-    if(byId) return byId;
+    const byName=employees.filter(e=>normCandidates.includes(normalizeAssigneeText(e.name)));
+    if(byName.length===1) return byName[0];
+    if(byName.length>1){
+        const dept=normalizeAssigneeText(a.employeeDepartment);
+        return byName.find(e=>normalizeAssigneeText(e.dept)===dept)||byName[0];
+    }
 
     const username=normalizeAssigneeText(a.username);
     return employees.find(e=>[e.name,e.id].map(normalizeAssigneeText).includes(username))||null;
@@ -4562,7 +4703,7 @@ function orderIsAssignedToEmployee(order, emp){
     if(!order||!emp) return false;
 
     const matches=(assignedId,assignedTo)=>{
-        if(assignedId && String(assignedId)===String(emp.id)) return true;
+        if(assignedId) return String(assignedId)===String(emp.id); // المعرّف هو المرجع عند وجوده (يمنع خلط الأسماء المتشابهة)
         const assigned=normalizeAssigneeText(assignedTo);
         const employeeName=normalizeAssigneeText(emp.name);
         const employeeId=normalizeAssigneeText(emp.id);
@@ -4596,7 +4737,7 @@ function isOrderAssignedToCurrentEmployee(order){
 }
 
 function canEditOrder(order){
-    return hasPermission(PERMISSIONS.edit) && isOrderAssignedToCurrentEmployee(order);
+    return hasPermission(PERMISSIONS.edit);
 }
 
 function canDeleteOrder(order){
@@ -4664,6 +4805,7 @@ function renderStatusOrdersModal(listId, subtitleId, modalId, items, titleText, 
                   <div class="flex items-center gap-2 shrink-0">
                     <span class="bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full px-2.5 py-1 text-xs font-semibold">تم التسليم</span>
                     <button type="button" onclick="toggleHistoryModal(true,'${esc(o.id)}')" class="px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100">سجل الطلب</button>
+                     ${canRestoreFromArchive()?`<button type="button" onclick="openRestoreArchiveModal('${esc(o.id)}')" class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">↩ إرجاع من الأرشيف</button>`:''}
                     <div>${attachmentButton(o)}</div>
                   </div>
                 </div>
@@ -4672,7 +4814,7 @@ function renderStatusOrdersModal(listId, subtitleId, modalId, items, titleText, 
                   <div class="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                     <div class="rounded-lg bg-slate-50 p-3"><div class="text-xs text-slate-400 mb-1">تفاصيل الطلب</div><div class="leading-6 break-words">${esc(o.details||'-')}</div></div>
                     ${o.hasNote?`<div class="rounded-lg bg-amber-50 border border-amber-100 p-3 text-amber-900"><div class="text-xs font-bold mb-1">ملاحظة</div><div class="leading-6 break-words">${esc(o.lastNote||'')}</div></div>`:''}
-                    <div class="text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1"><span>إنشاء: ${orderOriginHtml(o)}</span><span>آخر تحديث: ${formatDateTime(o.lastUpdated)}</span></div>
+                    ${orderNotesHtml(o)}<div class="text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1"><span>إنشاء: ${orderOriginHtml(o)}</span><span>آخر تحديث: ${formatDateTime(o.lastUpdated)}</span></div>
                   </div>
                 </details>
               </div>
@@ -4695,8 +4837,8 @@ function renderStatusOrdersModal(listId, subtitleId, modalId, items, titleText, 
                         <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-3 flex items-center justify-between gap-3"><div><div class="text-[11px] text-blue-600">رقم الفاتورة</div><div class="font-bold text-blue-900 break-all">${esc(o.inv||'-')}</div></div><div class="text-blue-300 text-xl">▤</div></div>
                         <div class="grid grid-cols-2 gap-2"><div class="rounded-xl border border-slate-100 bg-white p-2.5 min-h-[60px]"><div class="text-[10px] text-slate-500 mb-1">تاريخ الإنشاء</div><div class="running-date-value text-[10px] font-semibold text-slate-700 leading-4 break-words">${orderOriginHtml(o)}</div></div><div class="rounded-xl border border-amber-100 bg-amber-50/60 p-2.5 min-h-[60px]"><div class="text-[10px] text-amber-700 mb-1">تاريخ التسليم</div><div class="running-date-value text-[10px] font-semibold text-slate-800 leading-4 break-words">${esc(o.delivery||'-')}</div></div></div>
                         ${o.hasNote?`<div class="rounded-xl border border-orange-200 bg-orange-50 p-3 text-xs text-orange-900 leading-5"><div class="font-extrabold mb-1">📝 ملاحظة</div><div class="break-words">${esc(o.lastNote||'')}</div></div>`:''}
-                        <details class="group rounded-xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer list-none bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700 flex items-center justify-between"><span>تفاصيل الطلب</span><span class="group-open:rotate-180 transition">⌄</span></summary><div class="p-3 text-xs text-slate-600 leading-6 space-y-2"><div><b>التفاصيل:</b> ${esc(o.details||'-')}</div><div>${orderOriginHtml(o)}</div><div><b>الحالة:</b> ${esc(o.status||'قيد التشغيل')}</div></div></details>
-                        <div class="mt-auto pt-2 border-t border-slate-100 flex flex-wrap gap-2"><button type="button" onclick="toggleHistoryModal(true,'${esc(o.id)}')" class="flex-1 min-w-[100px] text-blue-700 text-xs font-bold px-3 py-2.5 bg-blue-50 hover:bg-blue-100 rounded-xl">📋 سجل الطلب</button>${attachmentButton(o)}</div>
+                        ${orderNotesHtml(o)}<details class="group rounded-xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer list-none bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700 flex items-center justify-between"><span>تفاصيل الطلب</span><span class="group-open:rotate-180 transition">⌄</span></summary><div class="p-3 text-xs text-slate-600 leading-6 space-y-2"><div><b>التفاصيل:</b> ${esc(o.details||'-')}</div><div>${orderOriginHtml(o)}</div><div><b>الحالة:</b> ${esc(o.status||'قيد التشغيل')}</div></div></details>
+                        <div class="mt-auto pt-2 border-t border-slate-100 flex flex-wrap gap-2"><button type="button" onclick="toggleHistoryModal(true,'${esc(o.id)}')" class="flex-1 min-w-[100px] text-blue-700 text-xs font-bold px-3 py-2.5 bg-blue-50 hover:bg-blue-100 rounded-xl">📋 سجل الطلب</button><button type="button" onclick="openAddNoteModal('${esc(o.id)}')" class="flex-1 min-w-[100px] text-sky-700 text-xs font-bold px-3 py-2.5 bg-sky-50 hover:bg-sky-100 rounded-xl">📝 ملاحظة</button>${canEditOrder(o)?`<button type="button" onclick="xpOpenEdit('${esc(o.id)}')" class="flex-1 min-w-[100px] text-amber-700 text-xs font-bold px-3 py-2.5 bg-amber-50 hover:bg-amber-100 rounded-xl">✎ تعديل</button>`:''}${attachmentButton(o)}</div>
                         <div class="text-[11px] text-slate-400 text-center">آخر تحديث: ${formatDateTime(o.lastUpdated)}</div>
                     </div>
                 </article>`).join('')}
@@ -4859,6 +5001,8 @@ function showReadyOrders(){
                         ${o.hasNote?`<div class="bg-amber-50 border border-amber-200 rounded-lg p-2 text-xs text-amber-900"><b>ملاحظة:</b> ${esc(o.lastNote)}</div>`:''}
                         <details class="border rounded-lg p-2"><summary class="cursor-pointer text-xs font-bold text-slate-600">عرض تفاصيل الطلب</summary><div class="pt-2 text-xs text-slate-600 space-y-1"><div><b>التفاصيل:</b> ${esc(o.details||'-')}</div><div>${orderOriginHtml(o)}</div><div><b>الحالة:</b> ${esc(o.status)}</div></div></details>
                         <div class="flex flex-wrap gap-2 pt-1"><button type="button" onclick="toggleHistoryModal(true,'${esc(o.id)}')" class="text-blue-600 text-xs font-bold px-3 py-2 bg-blue-50 rounded-lg">سجل الطلب</button>
+                        <button type="button" onclick="openAddNoteModal('${esc(o.id)}')" class="text-sky-700 text-xs font-bold px-3 py-2 bg-sky-50 rounded-lg">📝 ملاحظة</button>
+                        ${canEditOrder(o)?`<button type="button" onclick="xpOpenEdit('${esc(o.id)}')" class="text-amber-700 text-xs font-bold px-3 py-2 bg-amber-50 rounded-lg">✎ تعديل</button>`:''}
                         ${hasCustomerReadyMessagePermission()?`<button type="button" onclick="openCustomerReadyWhatsApp('${esc(o.id)}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-lg">واتساب الجاهزية</button>`:''}
                         ${hasPermission(PERMISSIONS.msgCustomerApproval)?`<button type="button" onclick="openCustomerOrderWhatsApp('${esc(o.id)}')" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-2 rounded-lg">تأكيد الطلب</button>`:''}
                         <span class="v18-order-measure">${typeof tailoringMeasurementButton==='function'?tailoringMeasurementButton(o,canEditOrder(o)?'edit':'view'):''}</span>${attachmentButton(o)}</div>
@@ -5035,6 +5179,7 @@ function searchOrderFromDashboard() {
                   <th>${currentLanguage === "en" ? "Current Status" : "الحالة الحالية"}</th>
                   <th>${currentLanguage === "en" ? "Last Stage" : "آخر مرحلة"}</th>
                   <th>${currentLanguage === "en" ? "Open" : "فتح السجل"}</th>
+                  <th>إجراءات</th>
                 </tr>
               </thead>
               <tbody>
@@ -5050,6 +5195,11 @@ function searchOrderFromDashboard() {
                       <td><span class="table-status">${o.status || "—"}</span></td>
                       <td><span class="table-stage"><i data-lucide="route" class="w-3 h-3"></i>${stage || "—"}</span></td>
                       <td><span class="table-open"><i data-lucide="folder-open" class="w-3 h-3"></i>${currentLanguage === "en" ? "Open" : "فتح"}</span></td>
+                      <td onclick="event.stopPropagation()" style="white-space:nowrap">
+                        ${(canEditOrder(o)&&o.status!=="تم التسليم النهائي")?`<button type="button" class="xp-mini amber" onclick="xpOpenEdit('${safeId}')">✎ تعديل</button>`:''}
+                        <button type="button" class="xp-mini sky" onclick="openAddNoteModal('${safeId}')">📝 ملاحظة</button>
+                        ${(o.status==="تم التسليم النهائي"&&canRestoreFromArchive())?`<button type="button" class="xp-mini green" onclick="xpCloseOrderModals();openRestoreArchiveModal('${safeId}')">↩ إرجاع من الأرشيف</button>`:''}
+                      </td>
                     </tr>`;
                 }).join("")}
               </tbody>
@@ -5175,6 +5325,8 @@ function render(){
             if(hasCustomerReadyMessagePermission()) msgTracking.push(["customerReady","جاهزية"]);
             if(msgTracking.length) actions+=`<div class="mt-2 flex flex-wrap gap-1">${msgTracking.map(([k,label])=>{const st=o.whatsappMessages?.[k];return `<span class="text-[10px] font-bold rounded-full px-2 py-1 ${st?.openedAt?'bg-amber-100 text-amber-800':'bg-slate-100 text-slate-600'}">${label}: ${st?.openedAt?'تم فتح واتساب':'لم يفتح'}</span>`;}).join("")}</div>`;
             if(canEdit)actions+=` <button onclick="openEditOrderModal('${esc(o.id)}')" class="text-amber-600 text-xs">تعديل</button>`;
+            actions+=` <button onclick="openAddNoteModal(\'${esc(o.id)}\')" class="text-sky-700 text-xs">ملاحظة</button>`;
+            if(o.status==="تم التسليم النهائي"&&typeof canRestoreFromArchive==="function"&&canRestoreFromArchive())actions+=` <button onclick="openRestoreArchiveModal(\'${esc(o.id)}\')" class="text-emerald-700 text-xs">↩ إرجاع من الأرشيف</button>`;
             if(canDeleteOrder(o))actions+=` <button onclick="deleteOrder('${esc(o.id)}')" class="text-red-600 text-xs">حذف</button>`;
             if(canForward && o.status!=="تم التسليم النهائي"){
                 actions+=`<div class="mt-2 flex gap-1">
@@ -5189,7 +5341,7 @@ function render(){
                 <td class="p-3">${esc(o.customer)}</td>
                 <td class="p-3">${orderOriginHtml(o)}</td>
                 <td class="p-3">—</td>
-                <td class="p-3">${esc(o.status)}${returnNoteHtml(o)}</td>
+                <td class="p-3">${esc(o.status)}${returnNoteHtml(o)}${typeof orderNotesHtml==="function"?orderNotesHtml(o):""}</td>
                 <td class="p-3">${coloredAssigneeHtml(o.assignedTo, o.assignedDepartment, o.assignedColor)}</td>
                 <td class="p-3">${canReturn?"متاح":"-"}</td>
                 <td class="p-3">${formatDateTime(o.lastUpdated)}</td>
@@ -5203,7 +5355,7 @@ function render(){
     const tasks=employeeTasks();
     const taskBox=document.getElementById("employeeTaskList");
     if(taskBox){
-        {const _el=document.getElementById("taskCountBadge");if(_el)_el.textContent=`${tasks.length} مهام موجهة لي`;}
+        document.getElementById("taskCountBadge").textContent=`${tasks.length} مهام موجهة لي`;
         taskBox.innerHTML=tasks.map(o=>{
             return `<div class="v72-task-card ${isWomenOriginOrder(o)?'v72-women-origin':''}">
                 <div class="v72-task-info">
@@ -5211,10 +5363,14 @@ function render(){
                     <div class="v72-task-invoice">${esc(o.inv||"-")}</div>
                     <div class="v72-task-name">${esc(o.customer||"-")}</div>
                     ${orderDatesHtml(o,true)}
+                    ${typeof orderNotesHtml==="function"?orderNotesHtml(o):""}
                     ${typeof measurementFormsAttachmentHtml==="function"?measurementFormsAttachmentHtml(o):""}
                 </div>
                 <div class="v74-task-actions">
                   <button type="button" onclick="openTaskDetails('${esc(o.id)}')" class="v72-task-detail">تفاصيل الطلب</button>
+                  ${attachmentButton(o)}
+                  <button type="button" onclick="openAddNoteModal('${esc(o.id)}')" class="v72-task-detail">📝 ملاحظة${(Array.isArray(o.notes)&&o.notes.length)?` (${o.notes.length})`:''}</button>
+                  ${canEditOrder(o)?`<button type="button" onclick="openEditOrderModal('${esc(o.id)}')" class="v72-task-detail">✎ تعديل</button>`:''}
                   ${hasPermission(PERMISSIONS.women)?`<button type="button" onclick="openWomenEmployeeTransfer('${esc(o.id)}')" class="v74-women-transfer">↗ تحويل لموظفة بالقسم النسائي</button>`:""}
                 </div>
             </div>`;
@@ -5225,11 +5381,11 @@ function render(){
     const ready=orders.filter(o=>String(o.status).includes("جاهز")).length;
     const women=orders.filter(o=>o.assignedDepartment==="القسم النسائي"||o.status.includes("القسم النسائي")).length;
     const inProgress=Math.max(0,orders.length-delivered);
-    {const _el=document.getElementById("statTotal");if(_el)_el.textContent=orders.length;}
-    {const _el=document.getElementById("statInProgress");if(_el)_el.textContent=inProgress;}
-    {const _el=document.getElementById("statReady");if(_el)_el.textContent=ready;}
-    {const _el=document.getElementById("statDelivered");if(_el)_el.textContent=delivered;}
-    {const _el=document.getElementById("statWomen");if(_el)_el.textContent=women;}
+    document.getElementById("statTotal").textContent=orders.length;
+    document.getElementById("statInProgress").textContent=inProgress;
+    document.getElementById("statReady").textContent=ready;
+    document.getElementById("statDelivered").textContent=delivered;
+    {const _sw=document.getElementById("statWomen");if(_sw)_sw.textContent=women;}
 
     // ترجمة كل المحتوى الذي تم إنشاؤه ديناميكياً، بما فيه شاشة الموظف
     // وحسابات الموظفين والصلاحيات وقوائم التحويل. أسماء الموظفين نفسها تبقى كما هي.
@@ -7145,204 +7301,594 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   else markRequiredFields();
 })();
 </script>
+<!-- ===== ميزات إضافية: ملاحظات، كلمة المرور، إرجاع من الأرشيف، مرفقات سحابية ===== -->
+<style>
+.xp-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);align-items:center;justify-content:center;padding:16px}
+.xp-modal.open{display:flex}
+.xp-box{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);direction:rtl;font-family:inherit}
+.xp-box h3{font-size:18px;font-weight:800;margin-bottom:4px;color:#0f172a}
+.xp-box .xp-sub{font-size:12px;color:#64748b;margin-bottom:12px}
+.xp-box label{display:block;font-size:12px;font-weight:700;color:#334155;margin:10px 0 4px}
+.xp-box input,.xp-box textarea,.xp-box select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:14px}
+.xp-box textarea{min-height:100px;resize:vertical}
+.xp-row{display:flex;gap:8px;margin-top:16px}
+.xp-btn{flex:1;border:0;border-radius:10px;padding:10px;font-weight:800;font-size:14px;cursor:pointer;color:#fff}
+.xp-btn.main{background:#2563eb}.xp-btn.green{background:#059669}.xp-btn.gray{background:#e2e8f0;color:#334155}
+.xp-mini{border:0;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800;cursor:pointer;margin:0 2px;color:#fff;background:#64748b}.xp-mini.amber{background:#d97706}.xp-mini.sky{background:#0284c7}.xp-mini.green{background:#059669}
+.xp-voice-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.xp-voice-btn{border:0;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:800;cursor:pointer;color:#fff;background:#059669}
+.xp-voice-btn.rec{background:#dc2626;animation:xpPulse 1s infinite}
+@keyframes xpPulse{50%{opacity:.7}}
+.xp-voice-status{font-size:12px;color:#64748b;font-weight:700}
+#xpVoicePreview audio,.xp-note-audio audio{width:100%;height:36px;margin-top:6px}
+.xp-voice-play{border:1px solid #7dd3fc;background:#fff;color:#0369a1;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;margin-top:4px}
+.xp-err{color:#dc2626;font-size:12px;margin-top:8px;min-height:16px}
+.xp-warn{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:8px;font-size:12px;margin-bottom:8px}
+</style>
 
-<!-- ============ Firebase Cloud Sync (مزامنة سحابية + مؤشر الاتصال) ============ -->
-<script type="module" id="xpowerCloudSync">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<div id="xpNoteModal" class="xp-modal"><div class="xp-box">
+  <h3>📝 إضافة ملاحظة على الطلب</h3><div class="xp-sub" id="xpNoteSub"></div>
+  <label for="xpNoteText">الملاحظة</label><textarea id="xpNoteText" placeholder="اكتب ملاحظتك هنا... أو سجّل ملاحظة صوتية"></textarea>
+  <div class="xp-voice-row"><button type="button" id="xpVoiceBtn" class="xp-voice-btn" onclick="xpToggleVoiceNote()">🎙️ تسجيل ملاحظة صوتية</button><span id="xpVoiceStatus" class="xp-voice-status"></span></div>
+  <div id="xpVoicePreview"></div>
+  <div class="xp-row"><button type="button" class="xp-btn gray" onclick="xpVoiceReset();xpClose('xpNoteModal')">إلغاء</button><button type="button" id="xpNoteSaveBtn" class="xp-btn main" onclick="saveOrderNote()">حفظ الملاحظة</button></div>
+</div></div>
 
-/* ▼▼▼ الصق إعدادات Firebase الخاصة بك هنا (Project settings ← Your apps ← Config) ▼▼▼ */
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBH7bE1CZRKRZKWz40Gedx3dfJ5yBGUIsA",
-  authDomain: "xpower-919dc.firebaseapp.com",
-  databaseURL: "https://xpower-919dc-default-rtdb.firebaseio.com",
-  projectId: "xpower-919dc",
-  storageBucket: "xpower-919dc.firebasestorage.app",
-  messagingSenderId: "268935714581",
-  appId: "1:268935714581:web:ed76c04bb6f7b6c7923b1c",
-  measurementId: "G-XLH8VHS3E5"
-};
-/* ▲▲▲ ─────────────────────────────────────────────────────────────────── ▲▲▲ */
+<div id="xpPwModal" class="xp-modal"><div class="xp-box">
+  <h3>🔑 تغيير كلمة المرور</h3><div class="xp-sub">اختر كلمة مرور خاصة بك (4 أحرف على الأقل).</div>
+  <div class="xp-warn" id="xpPwForce" style="display:none">⚠️ تستخدم كلمة المرور الافتراضية (1234). يرجى تغييرها الآن.</div>
+  <label for="xpPwCur">كلمة المرور الحالية</label><input type="password" id="xpPwCur" autocomplete="current-password">
+  <label for="xpPwNew">كلمة المرور الجديدة</label><input type="password" id="xpPwNew" autocomplete="new-password">
+  <label for="xpPwConf">تأكيد كلمة المرور الجديدة</label><input type="password" id="xpPwConf" autocomplete="new-password">
+  <div class="xp-err" id="xpPwErr"></div>
+  <div class="xp-row"><button type="button" class="xp-btn gray" onclick="xpClose('xpPwModal')">لاحقاً</button><button type="button" class="xp-btn main" onclick="saveMyPassword()">حفظ</button></div>
+</div></div>
 
-const COLL="xpower_sync", CHUNK=250000, DEV=Math.random().toString(36).slice(2,10);
-const ARR=["garment_depts","garment_employees","garment_accounts","garment_orders"];
-const OBJ=["garment_measurement_forms_v26","garment_measurement_forms_v24","garment_measurements_v1"];
-const NUM="garment_next_invoice_number_v1";
-const KEYS=new Set([...ARR,...OBJ,NUM]);
-const oSet=Storage.prototype.setItem, oRem=Storage.prototype.removeItem;
-const known=new Map(), parts=new Map();
-let db,col,applying=false,ready=false,pushing=false,again=false,timer=null,renderT=null;
-const st={cfg:true,fromCache:true,pending:false,got:false,err:"",last:null};
+<div id="xpRestoreModal" class="xp-modal"><div class="xp-box">
+  <h3>↩ إرجاع الطلب من الأرشيف للتعديل</h3><div class="xp-sub" id="xpRestoreSub"></div>
+  <label for="xpRestoreEmp">إسناد الطلب إلى</label><select id="xpRestoreEmp"></select>
+  <label for="xpRestoreReason">سبب الإرجاع (إلزامي)</label><textarea id="xpRestoreReason" placeholder="مثال: العميل طلب تعديل في الطول"></textarea>
+  <div class="xp-row"><button type="button" class="xp-btn gray" onclick="xpClose('xpRestoreModal')">إلغاء</button><button type="button" class="xp-btn green" onclick="confirmRestoreArchive()">إرجاع الطلب</button></div>
+</div></div>
 
-/* ---------- مؤشر الحالة ---------- */
-const badge=document.createElement("div");
-badge.id="cloudSyncBadge";
-badge.style.cssText="position:fixed;top:8px;left:8px;z-index:2147483000;font:700 12px/1.4 system-ui,Tahoma,sans-serif;padding:6px 12px;border-radius:999px;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);direction:rtl;cursor:default;max-width:80vw";
-function paint(){
-  let t,c;
-  if(!st.cfg){t="⚠️ لم يتم ضبط Firebase — يعمل محلياً فقط";c="#6b7280";}
-  else if(st.err){t="⚠️ "+st.err;c="#b91c1c";}
-  else if(!navigator.onLine||(st.got&&st.fromCache)){t="🔴 غير متصل — التغييرات محفوظة وسترفع تلقائياً";c="#dc2626";}
-  else if(!st.got){t="🟡 جارٍ الاتصال…";c="#d97706";}
-  else if(st.pending){t="🟡 جارٍ المزامنة…";c="#d97706";}
-  else{t="🟢 متصل — مزامنة تلقائية";c="#16a34a";}
-  badge.textContent=t;badge.style.background=c;
-  badge.title=st.last?("آخر مزامنة: "+st.last.toLocaleTimeString("ar-SA")):"";
+<script id="xpFeatures">
+function xpOpen(id){var e=document.getElementById(id);if(e)e.classList.add('open');}
+function xpClose(id){var e=document.getElementById(id);if(e)e.classList.remove('open');}
+function xpCloseOrderModals(){
+  ['inProgressOrdersModal','readyOrdersModal','deliveredOrdersModal','womenOrdersModal'].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.add('hidden');});
+  var d=document.getElementById('dashboardSearchResultsModal'); if(d)d.remove();
 }
-(document.body||document.documentElement).appendChild(badge);
-addEventListener("online",paint);addEventListener("offline",paint);paint();
-
-/* ---------- تحويل البيانات المحلية إلى عناصر مستقلة ---------- */
-const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
-const isObj=v=>v&&typeof v==="object"&&!Array.isArray(v);
-function localEntities(){
-  const m=new Map();
-  ARR.forEach(k=>{const a=rd(k,[]);if(Array.isArray(a))a.forEach(it=>{if(it&&it.id!=null)m.set(JSON.stringify(["A",k,String(it.id)]),JSON.stringify(it))})});
-  OBJ.forEach(k=>{const o=rd(k,{});if(!isObj(o))return;
-    for(const [t,v] of Object.entries(o)){
-      if(isObj(v)){for(const [s,sv] of Object.entries(v))m.set(JSON.stringify(["O",k,t,s]),JSON.stringify(sv));}
-      else m.set(JSON.stringify(["S",k,t]),JSON.stringify(v));
-    }});
-  const n=localStorage.getItem(NUM);if(n!=null)m.set(JSON.stringify(["N",NUM]),String(n));
-  return m;
+function xpOpenEdit(orderId){ xpCloseOrderModals(); openEditOrderModal(orderId); }
+/* أزرار الإجراءات داخل نافذة سجل الطلب (مسار البحث السريع) */
+function xpInjectHistoryActions(orderId){
+  try{
+    var o=orders.find(function(x){return String(x.id)===String(orderId);}); if(!o)return;
+    var tl=document.getElementById('historyTimeline'); if(!tl||!tl.parentNode)return;
+    var old=document.getElementById('xpHistoryActions'); if(old)old.remove();
+    var box=document.createElement('div'); box.id='xpHistoryActions'; box.style.cssText='margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center';
+    var delivered=(o.status==='تم التسليم النهائي'), sid=esc(o.id), h='';
+    if(!delivered&&canEditOrder(o)) h+='<button type="button" class="xp-mini amber" onclick="toggleHistoryModal(false);openEditOrderModal(\''+sid+'\')">✎ تعديل الطلب</button>';
+    h+='<button type="button" class="xp-mini sky" onclick="openAddNoteModal(\''+sid+'\')">📝 إضافة ملاحظة</button>';
+    if(delivered&&canRestoreFromArchive()) h+='<button type="button" class="xp-mini green" onclick="toggleHistoryModal(false);openRestoreArchiveModal(\''+sid+'\')">↩ إرجاع من الأرشيف</button>';
+    box.innerHTML=h+orderNotesHtml(o).replace('class="xp-notes','style="width:100%" class="xp-notes');
+    tl.parentNode.insertBefore(box,tl);
+  }catch(e){console.warn('history actions',e);}
 }
+(function(){
+  var orig=window.toggleHistoryModal;
+  if(typeof orig!=='function')return;
+  window.toggleHistoryModal=function(show,id){
+    var r=orig.apply(this,arguments);
+    if(show&&id)xpInjectHistoryActions(id);
+    return r;
+  };
+})();
+function xpActor(){var a=loggedInAccount||{};return {by:a.name||a.username||'غير معروف',username:a.username||''};}
 
-/* ---------- تطبيق تغييرات السحابة على الجهاز ---------- */
-function applyChanges(ch){
-  const touched=new Set(),arrs={},objs={};
-  for(const [eid,json] of ch){
-    const p=JSON.parse(eid),t=p[0],k=p[1];
-    if(t==="A"){
-      const a=arrs[k]||(arrs[k]=rd(k,[]));const i=a.findIndex(x=>x&&String(x.id)===p[2]);
-      if(json===null){if(i>=0)a.splice(i,1);}
-      else{const it=JSON.parse(json);if(i>=0)a[i]=it;else if(k==="garment_orders")a.unshift(it);else a.push(it);}
-      touched.add(k);
-    }else if(t==="O"){
-      const o=objs[k]||(objs[k]=rd(k,{}));
-      if(json===null){if(isObj(o[p[2]]))delete o[p[2]][p[3]];}
-      else{if(!isObj(o[p[2]]))o[p[2]]={};o[p[2]][p[3]]=JSON.parse(json);}
-      touched.add(k);
-    }else if(t==="S"){
-      const o=objs[k]||(objs[k]=rd(k,{}));
-      if(json===null)delete o[p[2]];else o[p[2]]=JSON.parse(json);
-      touched.add(k);
-    }else if(t==="N"&&json!==null){
-      if(Number(json)>(Number(localStorage.getItem(NUM))||0)){applying=true;try{oSet.call(localStorage,NUM,String(json));}finally{applying=false;}}
+/* ---------- المرفقات السحابية (Firebase Storage) ---------- */
+function xpCloudReady(){return !!(window.FB&&window.FB.ready);}
+function xpExt(name){var s=String(name||'');var d=s.lastIndexOf('.');var e=d>0?s.slice(d+1).replace(/[^A-Za-z0-9]/g,'').slice(0,8):'';return e?'.'+e:'';}
+/* رفع احتياطي إلى Realtime Database (يعمل بدون تفعيل Storage / بدون خطة Blaze) */
+var XP_CHUNK=700000, XP_RTDB_MAX=25*1024*1024;
+function xpBlobToB64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var x=String(r.result||'');res(x.slice(x.indexOf(',')+1));};r.onerror=function(){rej(r.error);};r.readAsDataURL(blob);});}
+async function xpRtdbUpload(key,file){
+  if((file.size||0)>XP_RTDB_MAX)throw new Error('الملف أكبر من 25MB');
+  var b64=await xpBlobToB64(file), n=Math.max(1,Math.ceil(b64.length/XP_CHUNK));
+  for(var i=0;i<n;i++){var u={};u['files/'+key+'/c/'+i]=b64.slice(i*XP_CHUNK,(i+1)*XP_CHUNK);await window.FB.update(window.FB.ref(window.FB.db),u);}
+  var m={};m['files/'+key+'/meta']={type:file.type||'',size:file.size||0,n:n,at:Date.now()};
+  await window.FB.update(window.FB.ref(window.FB.db),m);
+}
+async function xpRtdbDownload(key,fallbackType){
+  var ms=await window.FB.get(window.FB.ref(window.FB.db,'files/'+key+'/meta'));var mm=ms&&ms.val();if(!mm)return null;
+  var parts=[];for(var i=0;i<(mm.n||1);i++){var cs=await window.FB.get(window.FB.ref(window.FB.db,'files/'+key+'/c/'+i));parts.push((cs&&cs.val())||'');}
+  var bin=atob(parts.join('')),len=bin.length,bytes=new Uint8Array(len);for(var j=0;j<len;j++)bytes[j]=bin.charCodeAt(j);
+  return new Blob([bytes],{type:mm.type||fallbackType||'application/octet-stream'});
+}
+async function cloudUploadAttachment(meta,file){
+  if(!xpCloudReady())return null;
+  var ord=String(meta.orderId||'x').replace(/[^A-Za-z0-9_-]/g,'_');
+  var mid=String(meta.id).replace(/[^A-Za-z0-9_-]/g,'_');
+  var stamp=Date.now();
+  if(window.FB.storageApi){
+    try{
+      var path='attachments/'+ord+'/'+mid+'-'+stamp+xpExt(file.name);
+      var url=await window.FB.storageApi.upload(path,file,file.type);
+      return {path:path,url:url};
+    }catch(e){console.warn('Storage upload failed, using Realtime Database fallback',e);}
+  }
+  var key=mid+'-'+stamp;
+  await xpRtdbUpload(key,file);
+  return {path:'rtdb:'+key,url:null};
+}
+async function cloudDeleteAttachment(path){
+  if(!path||!xpCloudReady())return;
+  if(String(path).indexOf('rtdb:')===0){var u={};u['files/'+String(path).slice(5)]=null;try{await window.FB.update(window.FB.ref(window.FB.db),u);}catch(e){console.warn('cloud delete failed',e);}return;}
+  if(!window.FB.storageApi)return;
+  try{await window.FB.storageApi.remove(path);}catch(e){console.warn('cloud delete failed',e);}
+}
+/* إرجاع رابط عرض المرفق: سحابة Storage ← نسخة الجهاز ← Realtime Database */
+async function xpAttachmentUrl(meta){
+  if(!meta)return null;
+  if(meta.url)return meta.url;
+  var id=String(meta.id), cached=attachmentObjectUrls.get(id); if(cached)return cached;
+  try{var st=await getOrderAttachment(meta.id);if(st&&st.blob){var u=URL.createObjectURL(st.blob);attachmentObjectUrls.set(id,u);return u;}}catch(e){}
+  if(meta.path&&String(meta.path).indexOf('rtdb:')===0&&xpCloudReady()){
+    try{
+      var blob=await xpRtdbDownload(String(meta.path).slice(5),meta.type);
+      if(blob){
+        try{var db=await openAttachmentsDB();var tx=db.transaction(ATTACHMENTS_STORE,'readwrite');tx.objectStore(ATTACHMENTS_STORE).put({id:meta.id,orderId:meta.orderId||'',name:meta.name||'',type:meta.type||blob.type,size:meta.size||blob.size,kind:meta.kind||'',createdAt:meta.createdAt||'',blob:blob});tx.oncomplete=function(){db.close();};}catch(_){}
+        var u2=URL.createObjectURL(blob);attachmentObjectUrls.set(id,u2);return u2;
+      }
+    }catch(e){console.warn('RTDB download failed',e);}
+  }
+  return null;
+}
+function xpMissingAttachmentHtml(meta){
+  return '<div class="border border-amber-300 rounded-xl p-3 bg-amber-50 text-amber-900 text-xs leading-6"><div class="font-extrabold mb-1">⚠️ '+esc(meta&&meta.name||'مرفق')+'</div>هذا المرفق محفوظ على الجهاز الذي أُضيف منه ولم يُرفع للسحابة بعد. افتح النظام على ذلك الجهاز وسجّل الدخول، وسيتم رفعه تلقائياً خلال دقيقة.</div>';
+}
+async function xpMaybeCompressImage(file){
+  try{
+    if(!file||!String(file.type||'').startsWith('image/')||file.type==='image/gif'||file.type==='image/svg+xml')return file;
+    if(file.size<400*1024)return file;
+    var bmp=await createImageBitmap(file);
+    var scale=Math.min(1,1800/Math.max(bmp.width,bmp.height));
+    var w=Math.round(bmp.width*scale),h=Math.round(bmp.height*scale);
+    var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);
+    var blob=await new Promise(function(r){c.toBlob(r,'image/jpeg',0.82);});
+    if(!blob||blob.size>=file.size)return file;
+    return new File([blob],(file.name||'image').replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});
+  }catch(e){return file;}
+}
+var xpMigrating=false;
+async function xpMigrateLocalAttachments(){
+  if(xpMigrating||!xpCloudReady()||!loggedInAccount)return;
+  xpMigrating=true;
+  try{
+    var changed=false;
+    for(var oi=0;oi<orders.length;oi++){
+      var o=orders[oi], metas=Array.isArray(o.attachments)?o.attachments:[];
+      for(var mi=0;mi<metas.length;mi++){
+        var meta=metas[mi]; if(meta.url||meta.path)continue;
+        var stored=null; try{stored=await getOrderAttachment(meta.id);}catch(e){}
+        if(!stored||!stored.blob)continue;
+        try{
+          var f=(stored.blob instanceof File)?stored.blob:new File([stored.blob],meta.name||'file',{type:meta.type||stored.blob.type||''});
+          var up=await cloudUploadAttachment({id:meta.id,orderId:o.id,name:meta.name},f);
+          if(up){meta.url=up.url;meta.path=up.path;changed=true;}
+        }catch(e){console.warn('migrate attachment failed',meta.id,e);}
+      }
+      var nts=Array.isArray(o.notes)?o.notes:[];
+      for(var ni=0;ni<nts.length;ni++){
+        var na=nts[ni]&&nts[ni].audio; if(!na||na.url||na.path)continue;
+        var sa=null; try{sa=await getOrderAttachment(na.id);}catch(e){}
+        if(!sa||!sa.blob)continue;
+        try{var fa=new File([sa.blob],na.name||'voice-note',{type:na.type||sa.blob.type||''});var ua=await cloudUploadAttachment({id:na.id,orderId:o.id,name:na.name},fa);if(ua){na.url=ua.url;na.path=ua.path;changed=true;}}catch(e){console.warn('migrate voice note failed',e);}
+      }
     }
-  }
-  applying=true;
-  try{touched.forEach(k=>oSet.call(localStorage,k,JSON.stringify(arrs[k]||objs[k])));}finally{applying=false;}
-  refreshApp(touched);
+    if(changed)saveOrders();
+  }finally{xpMigrating=false;}
 }
-function refreshApp(touched){
+setInterval(function(){try{xpMigrateLocalAttachments();}catch(e){}},45000);
+
+/* ---------- ملاحظات الموظفين ---------- */
+var xpNoteOrderId=null;
+function xpNoteAudioHtml(o,n){
+  if(!n||!n.audio)return '';
+  var a=n.audio;
+  if(a.url)return '<div class="xp-note-audio"><audio controls preload="none" src="'+esc(a.url)+'"></audio></div>';
+  return '<div class="xp-note-audio" data-xp-note="'+esc(n.id)+'"><button type="button" class="xp-voice-play" onclick="xpPlayNoteAudio(this,\''+esc(o.id)+'\',\''+esc(n.id)+'\')">▶ تشغيل الملاحظة الصوتية'+(a.dur?' ('+a.dur+' ث)':'')+'</button></div>';
+}
+async function xpPlayNoteAudio(btn,orderId,noteId){
+  var o=orders.find(function(x){return String(x.id)===String(orderId);});if(!o)return;
+  var n=(o.notes||[]).find(function(x){return String(x.id)===String(noteId);});if(!n||!n.audio)return;
+  btn.disabled=true;btn.textContent='جاري التحميل...';
+  var url=await xpAttachmentUrl(n.audio);
+  var box=btn.parentNode;
+  if(!url){box.innerHTML='<div class="text-[11px] text-amber-700 font-bold">⚠️ التسجيل لم يُرفع للسحابة بعد من الجهاز الذي سُجّل منه.</div>';return;}
+  box.innerHTML='<audio controls autoplay src="'+url+'"></audio>';
+}
+function orderNotesHtml(o){
+  var notes=Array.isArray(o&&o.notes)?o.notes:[]; if(!notes.length)return '';
+  var items=notes.slice().reverse().map(function(n){
+    return '<div class="py-1 border-b border-sky-100"><div class="text-[10px] text-sky-700 font-bold">'+esc(n.by||'')+(n.stage?' · '+esc(n.stage):'')+' · '+formatDateTime(n.at)+'</div>'+(n.text?'<div class="whitespace-pre-wrap break-words">'+esc(n.text)+'</div>':'')+xpNoteAudioHtml(o,n)+'</div>';
+  }).join('');
+  return '<div class="xp-notes mt-2 rounded-lg border border-sky-200 bg-sky-50 p-2 text-xs text-sky-900"><div class="font-extrabold mb-1">📝 ملاحظات الموظفين ('+notes.length+')</div>'+items+'</div>';
+}
+/* تسجيل الملاحظة الصوتية */
+var xpVoiceRec=null,xpVoiceChunks=[],xpVoiceBlob=null,xpVoiceStart=0,xpVoiceDur=0,xpVoiceTimer=null;
+function xpVoiceReset(){
+  if(xpVoiceRec){try{xpVoiceRec.onstop=null;xpVoiceRec.stop();}catch(e){}try{xpVoiceRec.stream.getTracks().forEach(function(t){t.stop();});}catch(e){}}
+  xpVoiceRec=null;xpVoiceChunks=[];xpVoiceBlob=null;xpVoiceDur=0;clearInterval(xpVoiceTimer);
+  var b=document.getElementById('xpVoiceBtn');if(b){b.classList.remove('rec');b.textContent='🎙️ تسجيل ملاحظة صوتية';}
+  var st=document.getElementById('xpVoiceStatus');if(st)st.textContent='';
+  var pv=document.getElementById('xpVoicePreview');if(pv)pv.innerHTML='';
+}
+async function xpToggleVoiceNote(){
+  var b=document.getElementById('xpVoiceBtn'),st=document.getElementById('xpVoiceStatus');
+  if(xpVoiceRec){xpVoiceRec.stop();return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){alert('التسجيل الصوتي غير مدعوم في هذا المتصفح أو يحتاج إلى فتح الصفحة عبر HTTPS.');return;}
+  var stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){alert('لم يتم السماح باستخدام الميكروفون.');return;}
+  var mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(function(m){try{return MediaRecorder.isTypeSupported(m);}catch(e){return false;}})||'';
+  var rec=mime?new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:32000}):new MediaRecorder(stream);
+  xpVoiceChunks=[];xpVoiceBlob=null;
+  rec.ondataavailable=function(e){if(e.data&&e.data.size)xpVoiceChunks.push(e.data);};
+  rec.onstop=function(){
+    clearInterval(xpVoiceTimer);stream.getTracks().forEach(function(t){t.stop();});
+    xpVoiceDur=Math.max(1,Math.round((Date.now()-xpVoiceStart)/1000));
+    xpVoiceBlob=new Blob(xpVoiceChunks,{type:rec.mimeType||mime||'audio/webm'});xpVoiceRec=null;
+    b.classList.remove('rec');b.textContent='🎙️ إعادة التسجيل';
+    st.textContent='تسجيل جاهز ('+xpVoiceDur+' ث)';
+    document.getElementById('xpVoicePreview').innerHTML='<audio controls src="'+URL.createObjectURL(xpVoiceBlob)+'"></audio><button type="button" class="xp-voice-play" style="color:#dc2626;border-color:#fca5a5" onclick="xpVoiceReset()">حذف التسجيل</button>';
+  };
+  xpVoiceRec=rec;xpVoiceStart=Date.now();rec.start();
+  b.classList.add('rec');b.textContent='⏹ إيقاف التسجيل';
+  document.getElementById('xpVoicePreview').innerHTML='';
+  xpVoiceTimer=setInterval(function(){var t=Math.round((Date.now()-xpVoiceStart)/1000);st.textContent='جاري التسجيل... '+t+' ث';if(t>=300)rec.stop();},500);
+}
+function openAddNoteModal(orderId){
+  if(!loggedInAccount)return;
+  var o=orders.find(function(x){return String(x.id)===String(orderId);});
+  if(!o){alert('لم يتم العثور على الطلب.');return;}
+  xpNoteOrderId=o.id;
+  document.getElementById('xpNoteSub').textContent='الفاتورة: '+(o.inv||'-')+' — العميل: '+(o.customer||'-');
+  document.getElementById('xpNoteText').value='';
+  xpVoiceReset();
+  xpOpen('xpNoteModal');
+  setTimeout(function(){var t=document.getElementById('xpNoteText');if(t)t.focus();},60);
+}
+async function saveOrderNote(){
+  var o=orders.find(function(x){return String(x.id)===String(xpNoteOrderId);}); if(!o)return;
+  var text=document.getElementById('xpNoteText').value.trim();
+  if(xpVoiceRec){alert('أوقف التسجيل الصوتي أولاً.');return;}
+  if(!text&&!xpVoiceBlob){alert('اكتب الملاحظة أو سجّل ملاحظة صوتية أولاً.');return;}
+  var btn=document.getElementById('xpNoteSaveBtn'); if(btn){btn.disabled=true;btn.textContent='جاري الحفظ...';}
+  var audio=null;
   try{
-    if(touched.has("garment_depts"))departments=loadArray(STORAGE.depts,DEFAULT_DEPARTMENTS);
-    if(touched.has("garment_employees"))employees=loadArray(STORAGE.employees,DEFAULT_EMPLOYEES);
-    if(touched.has("garment_accounts")){accounts=loadArray(STORAGE.accounts,[]);if(typeof normalizeAccount==="function")accounts=accounts.map(normalizeAccount).filter(Boolean);}
-    if(touched.has("garment_orders"))orders=loadArray(STORAGE.orders,[]);
-  }catch(e){console.warn("sync refresh",e);}
-  clearTimeout(renderT);
-  let tries=0;
-  (function go(){
-    renderT=setTimeout(()=>{
-      const a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(quickOrderSearch|searchInput)$/.test(a.id);
-      if(typing&&tries++<10)return go();
-      try{
-        if(typeof loggedInAccount==="undefined"||!loggedInAccount)return;
-        applyPermissionsUI();updateDropdowns();render();
-        if(touched.has("garment_depts"))renderDepartmentTable();
-        if(touched.has("garment_employees"))renderEmployeeTable();
-        if(touched.has("garment_accounts"))renderUsersTable();
-      }catch(e){console.warn("sync render",e);}
-    },400);
-  })();
+    if(xpVoiceBlob){
+      var ext=/mp4/.test(xpVoiceBlob.type)?'.m4a':/ogg/.test(xpVoiceBlob.type)?'.ogg':'.webm';
+      var f=new File([xpVoiceBlob],'voice-note-'+Date.now()+ext,{type:xpVoiceBlob.type});
+      var m=await saveOrderAttachment(o.id,f,'audio');
+      audio={id:m.id,orderId:m.orderId,name:m.name,type:m.type,size:m.size,kind:'audio',url:m.url||null,path:m.path||null,dur:xpVoiceDur};
+    }
+  }catch(e){console.error(e);alert('تعذر حفظ التسجيل الصوتي.');if(btn){btn.disabled=false;btn.textContent='حفظ الملاحظة';}return;}
+  if(btn){btn.disabled=false;btn.textContent='حفظ الملاحظة';}
+  o=orders.find(function(x){return String(x.id)===String(xpNoteOrderId);})||o;
+  if(!Array.isArray(o.notes))o.notes=[];
+  var act=xpActor(), now=new Date().toISOString();
+  var note={id:'N-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),text:text,by:act.by,username:act.username,stage:o.status||'',at:now};
+  if(audio)note.audio=audio;
+  o.notes.push(note);
+  xpVoiceReset();
+  o.lastUpdated=now;
+  saveOrders(); xpClose('xpNoteModal');
+  var det=document.getElementById('taskDetailsModal');
+  var detOpen=det&&!det.classList.contains('hidden');
+  render();
+  if(detOpen)openTaskDetails(o.id);
+  alert('تمت إضافة الملاحظة.');
 }
 
-/* ---------- الرفع إلى Firebase ---------- */
-const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-const did=(e,i)=>b64(e)+"."+i;
-function splitChunks(j){
-  const out=[];let i=0;
-  do{let end=Math.min(i+CHUNK,j.length);
-    if(end<j.length){const c=j.charCodeAt(end-1);if(c>=0xD800&&c<=0xDBFF)end--;}
-    out.push(j.slice(i,end));i=end;}while(i<j.length);
-  return out;
+/* ---------- تغيير كلمة المرور ---------- */
+function openChangePasswordModal(force){
+  if(!loggedInAccount)return;
+  ['xpPwCur','xpPwNew','xpPwConf'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('xpPwErr').textContent='';
+  document.getElementById('xpPwForce').style.display=force===true?'block':'none';
+  xpOpen('xpPwModal');
 }
-function writeEntity(e,j){
-  const old=parts.get(e),oldN=old?Math.max(...old.keys())+1:0,b=writeBatch(db);
-  if(j===null){if(old)for(const i of old.keys())b.delete(doc(col,did(e,i)));}
-  else{
-    const ch=splitChunks(j),ver=String(Date.now()).padStart(15,"0")+Math.random().toString(36).slice(2,6);
-    ch.forEach((s,i)=>b.set(doc(col,did(e,i)),{eid:e,i,n:ch.length,ver,part:s,dev:DEV}));
-    for(let i=ch.length;i<oldN;i++)b.delete(doc(col,did(e,i)));
+async function saveMyPassword(){
+  var err=document.getElementById('xpPwErr'); err.textContent='';
+  var acc=accounts.find(function(a){return a.id===(loggedInAccount&&loggedInAccount.id);});
+  if(!acc){err.textContent='تعذر العثور على الحساب.';return;}
+  var cur=document.getElementById('xpPwCur').value, nw=document.getElementById('xpPwNew').value, cf=document.getElementById('xpPwConf').value;
+  if(!cur){err.textContent='أدخل كلمة المرور الحالية.';return;}
+  var ok=(typeof acc.password==='string'&&acc.password!==''&&acc.password===cur);
+  if(!ok&&acc.passwordHash) ok=(acc.passwordHash===await hashPassword(cur));
+  if(!ok&&acc.username==='admin'&&!acc.password&&!acc.passwordHash&&cur==='1234') ok=true;
+  if(!ok){err.textContent='كلمة المرور الحالية غير صحيحة.';return;}
+  if(nw.length<4){err.textContent='كلمة المرور الجديدة قصيرة (4 أحرف على الأقل).';return;}
+  if(nw!==cf){err.textContent='تأكيد كلمة المرور غير مطابق.';return;}
+  if(nw===cur){err.textContent='يجب أن تختلف الجديدة عن الحالية.';return;}
+  acc.passwordHash=await hashPassword(nw); delete acc.password; delete acc.mustChangePassword;
+  saveAccounts();
+  try{loggedInAccount=normalizeAccount(acc)||loggedInAccount;}catch(e){}
+  xpClose('xpPwModal');
+  alert('تم تغيير كلمة المرور بنجاح. استخدم كلمة المرور الجديدة عند الدخول القادم.');
+}
+
+/* ---------- إرجاع طلب من الأرشيف ---------- */
+var xpRestoreId=null;
+function canRestoreFromArchive(){
+  return !!loggedInAccount&&(loggedInAccount.username==='admin'||hasPermission(PERMISSIONS.deliver)||hasPermission(PERMISSIONS.edit)||hasPermission(PERMISSIONS.reception));
+}
+function openRestoreArchiveModal(orderId){
+  if(!canRestoreFromArchive()){alert('ليس لديك صلاحية إرجاع الطلبات من الأرشيف.');return;}
+  var o=orders.find(function(x){return String(x.id)===String(orderId);});
+  if(!o){alert('لم يتم العثور على الطلب.');return;}
+  xpRestoreId=o.id;
+  document.getElementById('xpRestoreSub').textContent='الفاتورة: '+(o.inv||'-')+' — العميل: '+(o.customer||'-');
+  var sel=document.getElementById('xpRestoreEmp');
+  sel.innerHTML=employees.map(function(e){return '<option value="employee:'+esc(e.id)+'">'+esc(e.name)+' ('+esc(e.dept)+')</option>';}).join('');
+  var h=Array.isArray(o.history)?o.history:[], def='';
+  for(var i=h.length-1;i>=0;i--){if(h[i]&&h[i].assignedToEmployeeId){def=String(h[i].assignedToEmployeeId);break;}}
+  if(def)sel.value='employee:'+def;
+  document.getElementById('xpRestoreReason').value='';
+  xpOpen('xpRestoreModal');
+}
+function confirmRestoreArchive(){
+  var o=orders.find(function(x){return String(x.id)===String(xpRestoreId);}); if(!o)return;
+  var route=resolveRouteValue(document.getElementById('xpRestoreEmp').value);
+  if(!route||route.type!=='employee'){alert('اختر الموظف الذي سيُسند له الطلب.');return;}
+  var reason=document.getElementById('xpRestoreReason').value.trim();
+  if(!reason){alert('اكتب سبب إرجاع الطلب للتعديل.');return;}
+  var now=new Date().toISOString(), act=xpActor();
+  if(!Array.isArray(o.archiveHistory))o.archiveHistory=[];
+  o.archiveHistory.push({archivedAt:o.archivedAt||null,archivedBy:o.archivedBy||'',archiveReason:o.archiveReason||'',restoredAt:now,restoredBy:act.by,reason:reason});
+  delete o.archivedAt; delete o.archivedBy; delete o.archiveReason;
+  o.status=route.stage;
+  o.assignedTo=route.display; o.assignedToEmployeeId=route.employee.id; o.assignedDepartment=route.department; o.assignedColor=route.color;
+  o.lastUpdated=now; o.hasNote=true; o.lastNote='أُعيد من الأرشيف للتعديل: '+reason;
+  o.history=Array.isArray(o.history)?o.history:[];
+  o.history.push({stage:o.status,assignedTo:o.assignedTo,assignedToEmployeeId:o.assignedToEmployeeId,assignedDepartment:o.assignedDepartment,timestamp:now,actor:act.by,actorUsername:act.username,isReturn:false,note:'↩ إرجاع من الأرشيف للتعديل: '+reason});
+  saveOrders(); xpClose('xpRestoreModal');
+  render();
+  try{ if(typeof showDeliveredOrders==='function') showDeliveredOrders(); }catch(e){}
+  alert('تم إرجاع الطلب من الأرشيف وإسناده إلى '+route.display+'.');
+}
+
+/* ---------- بعد تسجيل الدخول ---------- */
+function xpWarnDataIssues(){
+  if(!loggedInAccount||!(loggedInAccount.username==='admin'||hasPermission(PERMISSIONS.manage)))return;
+  try{ if(sessionStorage.getItem('xp_warned_issues'))return; }catch(e){}
+  var names={}; employees.forEach(function(e){var k=normalizeAssigneeText(e.name);(names[k]=names[k]||[]).push(e.name+' ('+e.dept+')');});
+  var dups=Object.keys(names).map(function(k){return names[k];}).filter(function(a){return a.length>1;});
+  var byEmp={}; accounts.forEach(function(a){if(a.employeeId){(byEmp[a.employeeId]=byEmp[a.employeeId]||[]).push(a.username);}});
+  var multi=Object.keys(byEmp).filter(function(k){return byEmp[k].length>1;});
+  if(!dups.length&&!multi.length)return;
+  try{ sessionStorage.setItem('xp_warned_issues','1'); }catch(e){}
+  var msg='⚠️ تنبيه للمدير: توجد بيانات مكررة تحتاج تصحيح\n';
+  if(dups.length)msg+='\nموظفون بأسماء مكررة:\n'+dups.map(function(d){return '- '+d.join(' / ');}).join('\n')+'\n';
+  if(multi.length)msg+='\nموظفون لديهم أكثر من حساب:\n'+multi.map(function(k){return '- '+k+': '+byEmp[k].join(' / ');}).join('\n')+'\n';
+  msg+='\nعدّل أو احذف المكرر من "الإدارة والصلاحيات".';
+  alert(msg);
+}
+function xpAfterLogin(pw){
+  try{ if(pw==='1234') openChangePasswordModal(true); }catch(e){}
+  try{ xpWarnDataIssues(); }catch(e){}
+  try{ xpMigrateLocalAttachments(); }catch(e){}
+}
+</script>
+
+<!-- ===== طبقة المزامنة بين الأجهزة (Firebase Realtime Database) ===== -->
+<style>
+#xpSyncBadge{position:fixed;top:8px;left:8px;z-index:2147483001;font:600 11px/1 system-ui,Tahoma,sans-serif;padding:6px 10px;border-radius:999px;background:#64748b;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);direction:rtl;pointer-events:none}
+#xpSyncBadge.ok{background:#16a34a}#xpSyncBadge.wait{background:#d97706}#xpSyncBadge.bad{background:#dc2626}
+</style>
+<div id="xpSyncBadge">مزامنة: …</div>
+<script id="xpFirebaseSync">
+(function(){
+"use strict";
+var PREFIX="garment_", EXCLUDE={"garment_language":1,"garment_logged_in":1};
+var ORDERS_KEY="garment_orders", COUNTER_KEY="garment_next_invoice_number_v1", JOINED_KEY="xp_sync_joined";
+var ls=window.localStorage, FB=null, db=null, started=false;
+var firstKv=false, firstOrders=false, readyDone=false;
+var dirty={}, dirtyTimer=null, inflight=0;
+var remoteOrders={}, snapOrders=null, snapKv=null, prevKv={};
+var origSet=Storage.prototype.setItem, origRemove=Storage.prototype.removeItem;
+
+function setStatus(kind,msg){
+  var b=document.getElementById("xpSyncBadge"); if(!b)return;
+  b.className=kind==="ok"?"ok":kind==="wait"?"wait":kind==="bad"?"bad":"";
+  b.textContent="مزامنة: "+msg;
+}
+function synced(k){return typeof k==="string"&&k.indexOf(PREFIX)===0&&!EXCLUDE[k];}
+function safeKey(s){return String(s).replace(/[.#$\[\]\/]/g,"_");}
+function busy(){return inflight>0||dirtyTimer!==null;}
+function joined(){try{return ls.getItem(JOINED_KEY)==="1";}catch(e){return false;}}
+function idNum(o){return Number(String(o&&o.id).replace(/\D/g,""))||0;}
+function localOrders(){try{var a=JSON.parse(ls.getItem(ORDERS_KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
+
+/* كلمات المرور النصية لا تُرفع للسحابة؛ يبقى الـ hash فقط (البرنامج يقبل الدخول بالـ hash) */
+function prepareKv(k,raw){
+  if(k===STORAGE.accounts){
+    try{
+      var arr=JSON.parse(raw);
+      if(Array.isArray(arr)) return JSON.stringify(arr.map(function(a){
+        if(a&&a.passwordHash){var c=Object.assign({},a);delete c.password;return c;} return a;
+      }));
+    }catch(e){}
   }
-  b.commit().catch(err=>{console.error("sync write",err);known.delete(e);fail(err);});
+  return raw;
 }
-function pushDiff(){
-  if(!ready)return;
-  if(pushing){again=true;return;}
-  pushing=true;
+
+function pushUpdates(updates){
+  if(!Object.keys(updates).length)return;
+  inflight++;
+  FB.update(FB.ref(db),updates).catch(function(err){
+    console.error("Sync push failed:",err); setStatus("bad","فشل الإرسال");
+  }).then(function(){inflight--;reconcile();});
+}
+function markDirty(k){
+  if(!readyDone)return;
+  dirty[k]=1; clearTimeout(dirtyTimer); dirtyTimer=setTimeout(flush,400);
+}
+function flush(){
+  dirtyTimer=null;
+  var keys=Object.keys(dirty); dirty={};
+  var updates={};
+  keys.forEach(function(k){
+    if(k===ORDERS_KEY){
+      var seen={};
+      localOrders().forEach(function(o){
+        if(!o||o.id==null)return;
+        var key=safeKey(o.id), s=JSON.stringify(o); seen[key]=1;
+        if(remoteOrders[key]!==s){updates["orders/"+key]=s;remoteOrders[key]=s;}
+      });
+      Object.keys(remoteOrders).forEach(function(key){
+        if(!seen[key]){updates["orders/"+key]=null;delete remoteOrders[key];}
+      });
+    }else{
+      var raw=ls.getItem(k);
+      updates["kv/"+safeKey(k)]=raw===null?null:prepareKv(k,raw);
+    }
+  });
+  pushUpdates(updates);
+}
+
+/* ===== تطبيق ما يصل من السحابة ===== */
+var renderTimer=null, renderTries=0;
+function scheduleRender(){clearTimeout(renderTimer);renderTries=0;renderTimer=setTimeout(doRender,300);}
+function doRender(){
+  var a=document.activeElement;
+  if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&renderTries<3){renderTries++;renderTimer=setTimeout(doRender,2500);return;}
+  try{updateDropdowns();}catch(e){}
+  try{render();}catch(e){console.warn("render after sync:",e);}
+}
+function refreshMemory(k){
   try{
-    const cur=localEntities();
-    for(const [e,j] of cur)if(known.get(e)!==j){known.set(e,j);writeEntity(e,j);}
-    for(const e of [...known.keys()])if(!cur.has(e)){known.delete(e);writeEntity(e,null);}
-  }finally{pushing=false;}
-  if(again){again=false;pushDiff();}
+    if(k===STORAGE.depts) departments=loadArray(STORAGE.depts,DEFAULT_DEPARTMENTS);
+    else if(k===STORAGE.employees) employees=loadArray(STORAGE.employees,DEFAULT_EMPLOYEES);
+    else if(k===STORAGE.accounts){
+      accounts=loadArray(STORAGE.accounts,[]).map(normalizeAccount).filter(Boolean);
+      if(loggedInAccount){var a=accounts.find(function(x){return x.id===loggedInAccount.id;});if(a)loggedInAccount=a;}
+    }
+  }catch(e){console.warn("refreshMemory",k,e);}
 }
-function schedule(){clearTimeout(timer);timer=setTimeout(pushDiff,700);}
-Storage.prototype.setItem=function(k){const r=oSet.apply(this,arguments);if(this===localStorage&&KEYS.has(k)&&!applying)schedule();return r;};
-Storage.prototype.removeItem=function(k){const r=oRem.apply(this,arguments);if(this===localStorage&&KEYS.has(k)&&!applying)schedule();return r;};
-
-function fail(err){
-  st.err=err&&err.code==="permission-denied"?"قواعد Firebase (Rules) تمنع المزامنة":"خطأ في المزامنة: "+(err&&err.code||err);
-  paint();
+function sameOrders(local,map){
+  if(local.length!==Object.keys(map).length)return false;
+  return local.every(function(o){return o&&o.id!=null&&map[safeKey(o.id)]===JSON.stringify(o);});
+}
+function applyOrders(map){
+  if(sameOrders(localOrders(),map))return;
+  var arr=Object.keys(map).map(function(k){try{return JSON.parse(map[k]);}catch(e){return null;}}).filter(Boolean);
+  arr.sort(function(a,b){return idNum(b)-idNum(a);});
+  try{origSet.call(ls,ORDERS_KEY,JSON.stringify(arr));}catch(e){console.error("تعذر حفظ الطلبات محلياً:",e);}
+  orders=arr; scheduleRender();
+}
+function applyKv(map){
+  var changed=false;
+  Object.keys(map).forEach(function(k){
+    var remote=map[k], localRaw=ls.getItem(k);
+    if(k===COUNTER_KEY){
+      var l=Number(localRaw)||0, r=Number(remote)||0;
+      if(r>l){origSet.call(ls,k,remote);}
+      else if(l>r){dirty[k]=1;clearTimeout(dirtyTimer);dirtyTimer=setTimeout(flush,400);}
+      return;
+    }
+    if(localRaw!==null&&prepareKv(k,localRaw)===remote)return;
+    try{origSet.call(ls,k,remote);}catch(e){console.error(e);return;}
+    refreshMemory(k); changed=true;
+  });
+  /* حذف مفتاح عند حذفه من جهاز آخر */
+  Object.keys(prevKv).forEach(function(k){
+    if(map[k]===undefined&&ls.getItem(k)!==null){origRemove.call(ls,k);changed=true;}
+  });
+  prevKv=Object.keys(map).reduce(function(o,k){o[k]=1;return o;},{});
+  if(changed)scheduleRender();
+}
+function reconcile(){
+  if(!readyDone||busy())return;
+  if(snapOrders)applyOrders(snapOrders);
+  if(snapKv)applyKv(snapKv);
+}
+function maybeReady(){
+  if(readyDone||!firstKv||!firstOrders)return;
+  readyDone=true;
+  try{origSet.call(ls,JOINED_KEY,"1");}catch(e){}
+  setStatus("ok","متصل ✓");
+  reconcile();
 }
 
-/* ---------- الاستماع للتغييرات من الأجهزة الأخرى ---------- */
+/* ===== المستمعات ===== */
+function onOrders(snap){
+  snapOrders=snap.val()||{};
+  remoteOrders={};Object.keys(snapOrders).forEach(function(k){remoteOrders[k]=snapOrders[k];});
+  if(!firstOrders){
+    firstOrders=true;
+    if(!joined()){ /* أول ربط لهذا الجهاز: ارفع طلباته المحلية غير الموجودة سحابياً */
+      var up={};
+      localOrders().forEach(function(o){
+        if(!o||o.id==null)return;
+        var k=safeKey(o.id);
+        if(snapOrders[k]===undefined){var s=JSON.stringify(o);up["orders/"+k]=s;snapOrders[k]=s;remoteOrders[k]=s;}
+      });
+      pushUpdates(up);
+    }
+    maybeReady();
+  }
+  reconcile();
+}
+function onKv(snap){
+  snapKv=snap.val()||{};
+  if(!firstKv){
+    firstKv=true;
+    if(!joined()){
+      var up={};
+      for(var i=0;i<ls.length;i++){
+        var k=ls.key(i);
+        if(synced(k)&&k!==ORDERS_KEY&&snapKv[safeKey(k)]===undefined){
+          var v=prepareKv(k,ls.getItem(k));up["kv/"+safeKey(k)]=v;snapKv[safeKey(k)]=v;
+        }
+      }
+      pushUpdates(up);
+    }
+    maybeReady();
+  }
+  reconcile();
+}
+function onErr(err){console.error("Sync listen failed:",err);setStatus("bad","مرفوض (راجع Rules)");}
+
 function start(){
-  const snapOpts={includeMetadataChanges:true};
-  onSnapshot(col,snapOpts,snap=>{
-    st.got=true;st.err="";st.fromCache=snap.metadata.fromCache;st.pending=snap.metadata.hasPendingWrites;
-    if(!snap.metadata.fromCache){st.last=new Date();}
-    const dirty=new Set();
-    snap.docChanges().forEach(c=>{
-      const d=c.doc.data(),e=d.eid;let m=parts.get(e);
-      if(c.type==="removed"){if(m){m.delete(d.i);if(!m.size)parts.delete(e);}}
-      else{if(!m)parts.set(e,m=new Map());m.set(d.i,{ver:d.ver,n:d.n,part:d.part});}
-      dirty.add(e);
-    });
-    const ch=new Map();
-    dirty.forEach(e=>{
-      const m=parts.get(e);let json=null;
-      if(m){
-        let ver="";m.forEach(p=>{if(p.ver>ver)ver=p.ver;});
-        const arr=[...m.entries()].filter(x=>x[1].ver===ver);
-        if(arr.length<arr[0][1].n)return;           // لم تكتمل أجزاء هذا العنصر بعد
-        arr.sort((a,b)=>a[0]-b[0]);json=arr.map(x=>x[1].part).join("");
-      }
-      if(json===null?known.has(e):known.get(e)!==json){
-        ch.set(e,json);json===null?known.delete(e):known.set(e,json);
-      }
-    });
-    if(ch.size)applyChanges(ch);
-    if(!ready&&(!snap.metadata.fromCache||!navigator.onLine)){ready=true;pushDiff();}
-    paint();
-  },fail);
-  setTimeout(()=>{if(!ready){ready=true;pushDiff();}},6000);   // لا ننتظر الخادم أكثر من 6 ثوانٍ
+  if(started)return; started=true;
+  FB=window.FB;
+  if(!FB||!FB.ready){setStatus("","غير مفعّلة");return;}
+  db=FB.db;
+  setStatus("wait","جاري المزامنة…");
+  Storage.prototype.setItem=function(k,v){
+    var r=origSet.apply(this,arguments);
+    if(this===ls&&synced(k))markDirty(k);
+    return r;
+  };
+  Storage.prototype.removeItem=function(k){
+    var r=origRemove.apply(this,arguments);
+    if(this===ls&&synced(k))markDirty(k);
+    return r;
+  };
+  FB.onValue(FB.ref(db,"orders"),onOrders,onErr);
+  FB.onValue(FB.ref(db,"kv"),onKv,onErr);
+  FB.onValue(FB.ref(db,".info/connected"),function(s){
+    if(!readyDone)return;
+    setStatus(s.val()===true?"ok":"bad",s.val()===true?"متصل ✓":"غير متصل");
+  });
 }
-
-(async function init(){
-  if(!FIREBASE_CONFIG.apiKey||/^PASTE/.test(FIREBASE_CONFIG.apiKey)||/^PASTE/.test(FIREBASE_CONFIG.projectId)){st.cfg=false;paint();return;}
-  try{
-    const app=initializeApp(FIREBASE_CONFIG);
-    try{await Promise.race([signInAnonymously(getAuth(app)),new Promise(r=>setTimeout(r,5000))]);}
-    catch(e){console.warn("Anonymous auth غير مفعل:",e&&e.code);}
-    db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-    col=collection(db,COLL);
-    start();
-  }catch(e){console.error(e);fail(e);}
+window.addEventListener("firebase-missing",function(){
+  started=true;setStatus("bad",window.FB_ERROR?"غير مفعّلة":"غير مفعّلة");
+  if(window.FB_ERROR)console.warn("Sync disabled:",window.FB_ERROR);
+});
+window.addEventListener("firebase-ready",start);
+if(window.FB&&window.FB.ready)start();
 })();
 </script>
 
 </body>
+</html>
