@@ -7910,5 +7910,108 @@ if(window.FB&&window.FB.ready)start();
 })();
 </script>
 
+<style id="xpRouteSplitCss">
+.xp-route-pair{display:flex;flex-direction:column;gap:6px;width:100%}
+.xp-route-pair label{font-size:11px;font-weight:800;color:#475569;margin:0}
+.xp-route-pair select{width:100%}
+#taskForwardEmployeeWrap,[id^="inlineForwardEmployeeWrap_"]{display:none!important}
+.xp-route-pair .order-field-error{outline:3px solid #ef4444!important}
+</style>
+<script id="xpRouteSplit">
+(function(){
+  "use strict";
+  function XD(){try{return Array.isArray(departments)?departments:[];}catch(e){return [];}}
+  function XE(){try{return Array.isArray(employees)?employees:[];}catch(e){return [];}}
+  function deptNameOf(e){var d=String(e&&e.dept||"");var x=XD().find(function(z){return String(z.id)===d||String(z.name)===d;});return x?x.name:d;}
+  function deptList(sel){
+    var out=[],seen={};
+    var hasDeptOpt={};
+    [].forEach.call(sel.options,function(o){if(o.value.indexOf("department:")===0)hasDeptOpt[o.value.slice(11)]=o;});
+    XD().slice().sort(function(a,b){return (Number(a.order)||0)-(Number(b.order)||0);}).forEach(function(d){
+      if(seen[d.name])return; seen[d.name]=1; out.push({name:d.name,id:d.id,route:hasDeptOpt[d.id]?("department:"+d.id):""});
+    });
+    empOpts(sel).forEach(function(e){var n=e.dept;if(n&&!seen[n]){seen[n]=1;out.push({name:n,id:"",route:""});}});
+    return out;
+  }
+  function empOpts(sel){
+    var res=[];
+    [].forEach.call(sel.options,function(o){
+      if(o.value.indexOf("employee:")!==0)return;
+      var id=o.value.slice(9), e=XE().find(function(x){return String(x.id)===id;});
+      res.push({value:o.value,name:e?e.name:o.textContent.replace(/\s*-\s*\[.*\]\s*$/,""),dept:e?deptNameOf(e):"",style:o.getAttribute("style")||""});
+    });
+    return res;
+  }
+  function eligible(sel){
+    if(!sel||sel.tagName!=="SELECT"||sel.dataset.xpSplit||sel.multiple)return false;
+    var d=false,e=false;[].forEach.call(sel.options,function(o){if(o.value.indexOf("department:")===0)d=true;else if(o.value.indexOf("employee:")===0)e=true;});
+    return d&&e;
+  }
+  function currentDept(sel){
+    var v=sel.value||"";
+    if(v.indexOf("department:")===0){var d=XD().find(function(z){return String(z.id)===v.slice(11);});return d?d.name:"";}
+    if(v.indexOf("employee:")===0){var e=empOpts(sel).find(function(x){return x.value===v;});return e?e.dept:"";}
+    return "";
+  }
+  function fill(w){
+    var sel=w.orig, dSel=w.dSel, eSel=w.eSel, chosen=w.dept;
+    var depts=deptList(sel);
+    dSel.innerHTML='<option value="">-- اختر القسم --</option>'+depts.map(function(d){var c=(typeof employeeColorMeta==="function")?employeeColorMeta(d.name,""):{style:""};return '<option value="'+esc(d.name)+'" style="'+(c.style||"")+'">'+esc(d.name)+'</option>';}).join("");
+    dSel.value=chosen||"";
+    var dd=depts.find(function(d){return d.name===chosen;});
+    var emps=empOpts(sel).filter(function(e){return chosen&&e.dept===chosen;}).sort(function(a,b){return String(a.name).localeCompare(String(b.name),"ar");});
+    var first=!chosen?'-- اختر القسم أولاً --':'-- اختر الموظف --';
+    eSel.innerHTML='<option value="">'+first+'</option>'+emps.map(function(e){return '<option value="'+esc(e.value)+'" style="'+e.style+'">'+esc(e.name)+'</option>';}).join("");
+    eSel.disabled=!chosen;
+    eSel.value=(sel.value.indexOf("employee:")===0&&emps.some(function(e){return e.value===sel.value;}))?sel.value:"";
+    try{if(typeof applyRouteSelectColor==="function"){applyRouteSelectColor(dSel);applyRouteSelectColor(eSel);}}catch(_){}
+  }
+  function setOrig(w,val){
+    w.orig.value=val; w.last=w.orig.value+"|"+w.orig.options.length;
+    w.orig.dispatchEvent(new Event("change",{bubbles:true}));
+    w.orig.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+  function enhance(sel){
+    if(!eligible(sel))return;
+    sel.dataset.xpSplit="1";
+    var wrap=document.createElement("div"); wrap.className="xp-route-pair";
+    var cls=sel.className||"";
+    var dSel=document.createElement("select"); dSel.className=cls; dSel.setAttribute("aria-label","القسم");
+    var eSel=document.createElement("select"); eSel.className=cls; eSel.setAttribute("aria-label","الموظف");
+    var l1=document.createElement("label"); l1.textContent="🏢 القسم";
+    var l2=document.createElement("label"); l2.textContent="👤 الموظف";
+    wrap.appendChild(l1);wrap.appendChild(dSel);wrap.appendChild(l2);wrap.appendChild(eSel);
+    sel.parentNode.insertBefore(wrap,sel.nextSibling);
+    sel.style.display="none";
+    var w={orig:sel,dSel:dSel,eSel:eSel,wrap:wrap,dept:currentDept(sel),last:""};
+    sel._xpSplit=w;
+    dSel.addEventListener("change",function(){
+      w.dept=dSel.value; var dd=deptList(sel).find(function(d){return d.name===w.dept;});
+      setOrig(w,dd&&dd.route?dd.route:""); fill(w);
+      if(w.dept)setTimeout(function(){try{eSel.focus();}catch(_){}} ,0);
+    });
+    eSel.addEventListener("change",function(){
+      if(eSel.value)setOrig(w,eSel.value);
+      else{var dd=deptList(sel).find(function(d){return d.name===w.dept;});setOrig(w,dd&&dd.route?dd.route:"");}
+      try{if(typeof applyRouteSelectColor==="function")applyRouteSelectColor(eSel);}catch(_){}
+    });
+    fill(w); w.last=sel.value+"|"+sel.options.length;
+    SPLITS.push(w);
+  }
+  var SPLITS=[];
+  function scan(){
+    [].forEach.call(document.querySelectorAll("select"),function(s){try{enhance(s);}catch(e){console.warn("route split",e);}});
+    SPLITS=SPLITS.filter(function(w){if(!document.body.contains(w.orig)){if(w.wrap.parentNode)w.wrap.parentNode.removeChild(w.wrap);return false;}return true;});
+    SPLITS.forEach(function(w){
+      var key=w.orig.value+"|"+w.orig.options.length;
+      if(key!==w.last){w.last=key; w.dept=w.orig.value?currentDept(w.orig):""; fill(w);}
+      var err=w.orig.classList.contains("order-field-error"); w.dSel.classList.toggle("order-field-error",err&&!w.dSel.value); w.eSel.classList.toggle("order-field-error",err&&!!w.dSel.value);
+    });
+  }
+  var t=null; new MutationObserver(function(){clearTimeout(t);t=setTimeout(scan,60);}).observe(document.documentElement,{childList:true,subtree:true});
+  setInterval(scan,500);
+  if(document.readyState!=="loading")scan(); else document.addEventListener("DOMContentLoaded",scan);
+})();
+</script>
 </body>
 </html>
