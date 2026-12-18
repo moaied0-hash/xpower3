@@ -1160,6 +1160,314 @@ html.xp-fit body{zoom:var(--xp-zoom,1)}
   });
 })();
 </script>
+
+<style id="compact-new-order-css">
+#newOrderModal{padding:.5rem!important;overflow-y:auto}
+#newOrderModal > div{max-width:980px!important;width:100%;margin:.4rem auto!important;padding:.6rem .9rem!important;border-radius:14px!important}
+#newOrderModal h2{font-size:15px!important;margin:0 0 .4rem!important}
+#newOrderModal > div > button[onclick*="closeNewOrderModal"]{width:28px!important;height:28px!important;font-size:14px!important;top:.4rem!important;left:.5rem!important}
+#newOrderModal #orderForm{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.4rem .6rem!important}
+#newOrderModal #orderForm>.md\:col-span-3{grid-column:1/-1!important}
+#newOrderModal #orderForm>.md\:col-span-2{grid-column:span 2!important}
+#newOrderModal label{font-size:10.5px!important;margin-bottom:1px!important;line-height:1.2}
+#newOrderModal input:not([type=file]):not([type=checkbox]),#newOrderModal select{padding:.25rem .5rem!important;height:30px!important;font-size:12px!important;border-radius:8px!important}
+#newOrderModal input[type=file]{padding:2px 4px!important;font-size:10.5px!important;min-width:0!important}
+#newOrderModal #deliveryDateText,#newOrderModal #workloadHint{font-size:10.5px!important;margin-top:1px!important}
+#newOrderModal #v26NewMeasureButtons button{padding:3px 9px!important;font-size:11px!important}
+#newOrderModal #v26NewMeasureButtons ~ div{display:none}
+#newOrderModal #orderForm>.md\:col-span-3>.rounded-xl{padding:.4rem .6rem!important}
+#newOrderModal #orderForm>.md\:col-span-3.bg-slate-50{padding:.5rem .7rem!important}
+#newOrderModal .text-\[10px\],#newOrderModal .text-\[11px\].text-slate-500{display:none}
+#newOrderModal #orderForm>.md\:col-span-3.bg-slate-50 .mb-3{margin-bottom:.3rem!important}
+#newOrderModal #orderForm>.md\:col-span-3.bg-slate-50 .mt-3{margin-top:.3rem!important;padding-top:.3rem!important}
+#newOrderModal #recordOrderAudioBtn{padding:.25rem .7rem!important}
+#newOrderModal #orderCameraBtn{padding:.3rem .7rem!important;font-size:12px!important}
+#newOrderModal #orderForm>.md\:col-span-3.flex{margin-top:.2rem!important;padding-top:.4rem!important;position:sticky;bottom:0;background:#fff}
+#newOrderModal button[type=submit]{padding:.4rem 1.2rem!important;font-size:13px!important}
+@media(max-width:700px){#newOrderModal #orderForm{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+
+<style id="compact-new-order-css-2">
+#newOrderModal{padding:.3rem!important}
+#newOrderModal > div{max-width:760px!important;margin:.2rem auto!important;padding:.45rem .7rem!important;zoom:.85}
+#newOrderModal #orderForm{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.25rem .45rem!important}
+#newOrderModal h2{font-size:13px!important;margin:0 0 .25rem!important}
+#newOrderModal h2 svg,#newOrderModal h2 i{width:16px!important;height:16px!important}
+#newOrderModal label{font-size:9.5px!important;margin-bottom:0!important}
+#newOrderModal input:not([type=file]):not([type=checkbox]),#newOrderModal select{height:24px!important;padding:0 .35rem!important;font-size:11px!important;border-radius:6px!important}
+#newOrderModal #deliveryAfterDays{padding:0 .3rem!important}
+#newOrderModal #deliveryAfterDays+span{font-size:10px!important}
+#newOrderModal #deliveryDateText,#newOrderModal #workloadHint{font-size:9.5px!important;margin:0!important}
+#newOrderModal #orderForm>.md\:col-span-3{margin-top:0!important}
+#newOrderModal #orderForm>.md\:col-span-3>.rounded-xl{padding:.3rem .5rem!important}
+#newOrderModal #orderForm .text-xs.font-bold,#newOrderModal #orderForm .text-sm.font-bold{font-size:11px!important;margin-bottom:.15rem!important}
+#newOrderModal #v26NewMeasureButtons{gap:.3rem!important}
+#newOrderModal #v26NewMeasureButtons button{padding:2px 7px!important;font-size:10px!important}
+#newOrderModal #orderForm>.md\:col-span-3.bg-slate-50{padding:.35rem .5rem!important}
+#newOrderModal #orderForm>.md\:col-span-3.bg-slate-50 .grid{gap:.3rem!important}
+#newOrderModal #orderForm>.md\:col-span-3.bg-slate-50 > .flex.items-center{margin-bottom:.15rem!important}
+#newOrderModal #orderForm>.md\:col-span-3.bg-slate-50 svg{width:14px!important;height:14px!important}
+#newOrderModal input[type=file]{height:auto!important;font-size:9.5px!important;padding:1px 3px!important;min-width:0!important}
+#newOrderModal #orderImageFile{min-width:0!important}
+#newOrderModal #orderCameraBtn{padding:.2rem .5rem!important;font-size:10px!important}
+#newOrderModal #recordOrderAudioBtn{padding:.15rem .5rem!important;font-size:10px!important}
+#newOrderModal #newOrderAudioStatus,#newOrderModal #saveStatus,#newOrderModal #newOrderAttachmentStatus{font-size:9.5px!important}
+#newOrderModal button[type=submit]{padding:.25rem .9rem!important;font-size:11px!important}
+#newOrderModal #orderForm>.md\:col-span-3.flex{margin-top:0!important;padding-top:.25rem!important}
+#newOrderModal > div > button[onclick*="closeNewOrderModal"]{width:22px!important;height:22px!important;font-size:11px!important}
+@media(max-width:480px){#newOrderModal #orderForm{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+
+<style id="compact-new-order-css-3">
+#newOrderModal > div{max-width:600px!important;zoom:1!important;padding:.6rem .8rem!important}
+#newOrderModal #orderForm{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.35rem .5rem!important}
+#newOrderModal h2{font-size:15px!important}
+#newOrderModal label{font-size:11.5px!important;font-weight:700!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#newOrderModal input:not([type=file]):not([type=checkbox]),#newOrderModal select{height:26px!important;font-size:13px!important;font-weight:600;padding:0 .3rem!important;border-radius:6px!important}
+#newOrderModal input::placeholder{font-size:11px!important}
+#newOrderModal #deliveryDateText,#newOrderModal #workloadHint{font-size:11px!important}
+#newOrderModal #orderForm .text-xs.font-bold,#newOrderModal #orderForm .text-sm.font-bold{font-size:12.5px!important}
+#newOrderModal #v26NewMeasureButtons button{font-size:12px!important;padding:3px 8px!important}
+#newOrderModal input[type=file]{font-size:11px!important}
+#newOrderModal #orderCameraBtn,#newOrderModal #recordOrderAudioBtn,#newOrderModal button[type=submit]{font-size:12.5px!important}
+#newOrderModal #newOrderAudioStatus,#newOrderModal #saveStatus,#newOrderModal #newOrderAttachmentStatus{font-size:11px!important}
+@media(max-width:480px){#newOrderModal #orderForm{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+
+<style id="compact-new-order-css-4">
+#newOrderModal > div{max-width:500px!important}
+#newOrderModal label{font-size:13px!important}
+#newOrderModal h2{font-size:17px!important}
+#newOrderModal input:not([type=file]):not([type=checkbox]),#newOrderModal select{height:30px!important;font-size:15px!important}
+#newOrderModal input::placeholder{font-size:12.5px!important}
+#newOrderModal #deliveryDateText,#newOrderModal #workloadHint{font-size:12.5px!important}
+#newOrderModal #orderForm .text-xs.font-bold,#newOrderModal #orderForm .text-sm.font-bold{font-size:14px!important}
+#newOrderModal #v26NewMeasureButtons button{font-size:13.5px!important}
+#newOrderModal input[type=file]{font-size:12.5px!important}
+#newOrderModal #orderCameraBtn,#newOrderModal #recordOrderAudioBtn,#newOrderModal button[type=submit]{font-size:14px!important}
+#newOrderModal #newOrderAudioStatus,#newOrderModal #saveStatus,#newOrderModal #newOrderAttachmentStatus{font-size:12.5px!important}
+@media(max-width:520px){#newOrderModal #orderForm{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+
+<style id="compact-new-order-css-5">
+#newOrderModal > div{max-width:780px!important;padding:.5rem .8rem!important}
+#newOrderModal #orderForm{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.2rem .5rem!important}
+#newOrderModal h2{font-size:15px!important;margin:0 0 .2rem!important}
+#newOrderModal label{font-size:12px!important}
+#newOrderModal input:not([type=file]):not([type=checkbox]),#newOrderModal select{height:26px!important;font-size:13.5px!important}
+#newOrderModal #orderForm>.md\:col-span-3.bg-slate-50 .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#newOrderModal #orderForm>.md\:col-span-3.bg-slate-50{padding:.3rem .5rem!important}
+#newOrderModal #orderForm>.md\:col-span-3>.rounded-xl{padding:.25rem .5rem!important}
+#newOrderModal #orderForm>.md\:col-span-3.bg-slate-50 > .flex.items-center{display:none}
+#newOrderModal #deliveryDateText{display:inline;margin-right:.3rem!important}
+@media(max-width:520px){#newOrderModal #orderForm{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+
+<style id="compact-new-order-css-6">
+#newOrderModal > div{max-width:640px!important;padding:.4rem .65rem!important}
+#newOrderModal #orderForm{gap:.15rem .4rem!important}
+#newOrderModal h2{font-size:15px!important;font-weight:800!important;color:#0f172a!important}
+#newOrderModal label{font-size:12.5px!important;font-weight:800!important;color:#0f172a!important}
+#newOrderModal input:not([type=file]):not([type=checkbox]),#newOrderModal select{height:25px!important;font-size:14px!important;font-weight:700!important;color:#0f172a!important;border-color:#64748b!important}
+#newOrderModal input::placeholder{color:#64748b!important;font-weight:600}
+#newOrderModal #orderForm .text-xs.font-bold,#newOrderModal #orderForm .text-sm.font-bold{font-size:13px!important;color:#0f172a!important}
+#newOrderModal #v26NewMeasureButtons button{font-size:12.5px!important;font-weight:800!important}
+#newOrderModal #orderCameraBtn,#newOrderModal #recordOrderAudioBtn,#newOrderModal button[type=submit]{font-size:13px!important;font-weight:800!important}
+#newOrderModal #newOrderAudioStatus,#newOrderModal #saveStatus,#newOrderModal #newOrderAttachmentStatus,#newOrderModal #deliveryDateText,#newOrderModal #workloadHint{font-size:12px!important;font-weight:700!important;color:#334155!important}
+</style>
+
+<style id="compact-new-order-css-7">
+#newOrderModal{padding:.15rem!important}
+#newOrderModal > div{padding:.25rem .4rem!important;margin:.1rem auto!important;border-radius:10px!important}
+#newOrderModal h2{margin:0 0 .1rem!important;padding:0!important;line-height:1.2}
+#newOrderModal #orderForm{gap:.08rem .3rem!important}
+#newOrderModal label{margin:0!important;padding:0!important;line-height:1.15!important}
+#newOrderModal input:not([type=file]):not([type=checkbox]),#newOrderModal select{height:23px!important;padding:0 .2rem!important;line-height:1!important}
+#newOrderModal #orderForm>div{margin:0!important;padding:0!important}
+#newOrderModal #orderForm>.md\:col-span-3.bg-slate-50,#newOrderModal #orderForm>.md\:col-span-3>.rounded-xl{padding:.15rem .35rem!important;margin-top:.1rem!important}
+#newOrderModal #orderForm .mb-2,#newOrderModal #orderForm .mb-3,#newOrderModal #orderForm .mb-1{margin-bottom:.1rem!important}
+#newOrderModal #orderForm .mt-1,#newOrderModal #orderForm .mt-2,#newOrderModal #orderForm .mt-3{margin-top:.08rem!important}
+#newOrderModal #orderForm .pt-3,#newOrderModal #orderForm .pt-4{padding-top:.1rem!important}
+#newOrderModal #orderForm .gap-2,#newOrderModal #orderForm .gap-3{gap:.2rem!important}
+#newOrderModal #v26NewMeasureButtons button{padding:1px 6px!important}
+#newOrderModal input[type=file]{padding:0 2px!important}
+#newOrderModal #orderCameraBtn{padding:.1rem .45rem!important}
+#newOrderModal #recordOrderAudioBtn{padding:.1rem .45rem!important}
+#newOrderModal button[type=submit]{padding:.15rem .8rem!important}
+#newOrderModal #orderForm>.md\:col-span-3.flex{padding-top:.15rem!important;margin-top:0!important}
+</style>
+
+<style id="compact-new-order-css-8">
+#newOrderModal #v26NewMeasureButtons button{font-size:11px!important;padding:0 5px!important;height:21px!important;line-height:1!important;border-radius:6px!important}
+#newOrderModal #orderCameraBtn{font-size:11px!important;padding:0 .4rem!important;height:22px!important;border-radius:6px!important;gap:3px!important}
+#newOrderModal #recordOrderAudioBtn{font-size:11px!important;padding:0 .4rem!important;height:22px!important;border-radius:6px!important}
+#newOrderModal button[type=submit]{font-size:11.5px!important;padding:0 .7rem!important;height:24px!important;border-radius:6px!important}
+#newOrderModal button[type=submit] svg{width:12px!important;height:12px!important}
+#newOrderModal > div > button[onclick*="closeNewOrderModal"]{width:20px!important;height:20px!important;font-size:10px!important}
+</style>
+
+<style id="compact-new-order-css-9">
+#newOrderModal{display:none;align-items:center!important;justify-content:center!important}
+#newOrderModal[style*="display: block"],#newOrderModal[style*="display:block"],#newOrderModal[style*="display: flex"],#newOrderModal[style*="display:flex"]{display:flex!important}
+#newOrderModal > div{max-width:520px!important;width:100%!important;margin:auto!important;padding:.35rem .5rem!important}
+#newOrderModal #orderForm{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.12rem .35rem!important}
+#newOrderModal input:not([type=file]):not([type=checkbox]),#newOrderModal select{height:24px!important;font-size:14px!important}
+#newOrderModal label{font-size:12px!important}
+#newOrderModal #orderForm>.md\:col-span-3.bg-slate-50 .grid{grid-template-columns:1fr!important}
+#newOrderModal #orderImageFile{width:100%!important;flex:1 1 100%!important}
+@media(max-width:480px){#newOrderModal #orderForm{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+
+<style id="compact-new-order-css-10">
+#newOrderModal > div{max-width:560px!important}
+#newOrderModal #orderForm{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:.3rem .4rem!important}
+#newOrderModal #orderForm .nfPane1>div{grid-column:span 2}
+#newOrderModal #orderForm .nfPane1>div:has(#invNum),#newOrderModal #orderForm .nfPane1>div:has(#referenceNumber),#newOrderModal #orderForm .nfPane1>div:has(#pieceCount),#newOrderModal #orderForm .nfPane1>div:has(#deliveryAfterDays){grid-column:span 1}
+#newOrderModal #orderForm .nfPane1>div:has(#itemDetails),#newOrderModal #orderForm .nfPane1>div:has(#deliveryDate){grid-column:span 2!important}
+#newOrderModal #orderForm .nfPane1>div:has(#custName),#newOrderModal #orderForm .nfPane1>div:has(#custPhone){grid-column:span 2}
+#newOrderModal #orderForm .nfPane1>.md\:col-span-3{grid-column:1/-1!important}
+#newOrderModal #orderForm .nfPane1>div:has(#invNum) input,#newOrderModal #orderForm .nfPane1>div:has(#referenceNumber) input,#newOrderModal #orderForm .nfPane1>div:has(#custName) input,#newOrderModal #orderForm .nfPane1>div:has(#custPhone) input,#newOrderModal #orderForm .nfPane1>div:has(#totalAmount) input,#newOrderModal #orderForm .nfPane1>div:has(#paidAmount) input,#newOrderModal #orderForm .nfPane1>div:has(#remainingAmount) input,#newOrderModal #orderForm .nfPane1>div:has(#pieceCount) input,#newOrderModal #orderForm .nfPane1>div:has(#deliveryAfterDays) input,#newOrderModal #orderForm .nfPane1>div:has(#itemDetails) input,#newOrderModal #orderForm .nfPane1>div:has(#deliveryDate) input{height:40px!important;text-align:center!important;padding:0 .2rem!important}
+#newOrderModal #deliveryAfterDays+span{display:none}
+#newOrderModal #orderForm label{text-align:center;display:block}
+#newOrderModal #deliveryDate{font-size:12px!important}
+</style>
+
+<style id="compact-new-order-css-11">
+#newOrderModal > div{max-width:480px!important;padding:12px 14px!important;border-radius:18px!important;
+ background:linear-gradient(135deg,#fffefa 0%,#f8f6f1 48%,#f1eee7 100%)!important;border:1px solid #d8c8a5!important;
+ box-shadow:0 10px 26px rgba(24,32,45,.12),inset 0 1px 0 rgba(255,255,255,.96)!important;overflow:hidden}
+#newOrderModal > div::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#9d7a3e 0%,#d8bd83 48%,#6f582f 100%)}
+#newOrderModal #orderForm{gap:.3rem .35rem!important}
+#newOrderModal label{font-size:11.5px!important}
+#newOrderModal input:not([type=file]):not([type=checkbox]),#newOrderModal select{font-size:13.5px!important}
+#newOrderModal #orderForm>div:has(#invNum) input,#newOrderModal #orderForm>div:has(#referenceNumber) input,#newOrderModal #orderForm>div:has(#custName) input,#newOrderModal #orderForm>div:has(#custPhone) input,#newOrderModal #orderForm>div:has(#totalAmount) input,#newOrderModal #orderForm>div:has(#paidAmount) input,#newOrderModal #orderForm>div:has(#remainingAmount) input,#newOrderModal #orderForm>div:has(#pieceCount) input,#newOrderModal #orderForm>div:has(#deliveryAfterDays) input,#newOrderModal #orderForm>div:has(#itemDetails) input,#newOrderModal #orderForm>div:has(#deliveryDate) input{height:36px!important}
+#newOrderModal button[type=submit]{background:linear-gradient(135deg,#1d2738 0%,#27354a 62%,#33435a 100%)!important;border:1px solid #b79a63!important;border-radius:10px!important}
+</style>
+
+<style id="compact-new-order-css-12">
+#newOrderModal{overflow:hidden!important}
+#newOrderModal > div{--sq:min(600px,96vh,96vw);width:var(--sq)!important;max-width:none!important;height:var(--sq)!important;aspect-ratio:1/1;
+ display:flex!important;flex-direction:column;padding:12px 16px!important;overflow:hidden!important}
+#newOrderModal #orderForm{flex:1 1 auto;min-height:0;overflow-y:auto;align-content:space-between;gap:.35rem .45rem!important}
+#newOrderModal #orderForm>div:has(#invNum) input,#newOrderModal #orderForm>div:has(#referenceNumber) input,#newOrderModal #orderForm>div:has(#custName) input,#newOrderModal #orderForm>div:has(#custPhone) input,#newOrderModal #orderForm>div:has(#totalAmount) input,#newOrderModal #orderForm>div:has(#paidAmount) input,#newOrderModal #orderForm>div:has(#remainingAmount) input,#newOrderModal #orderForm>div:has(#pieceCount) input,#newOrderModal #orderForm>div:has(#deliveryAfterDays) input,#newOrderModal #orderForm>div:has(#itemDetails) input,#newOrderModal #orderForm>div:has(#deliveryDate) input{height:38px!important}
+#newOrderModal #orderForm>.md\:col-span-3.flex{position:static!important}
+</style>
+
+<style id="compact-new-order-css-13">
+#newOrderModal #orderForm{grid-template-columns:repeat(12,minmax(0,1fr))!important}
+#newOrderModal #orderForm .nfPane1>*{order:20}
+#newOrderModal #orderForm .nfPane1>div:has(#invNum){order:1;grid-column:span 3!important}
+#newOrderModal #orderForm .nfPane1>div:has(#referenceNumber){order:2;grid-column:span 3!important}
+#newOrderModal #orderForm .nfPane1>div:has(#pieceCount){order:3;grid-column:span 3!important}
+#newOrderModal #orderForm .nfPane1>div:has(#deliveryAfterDays){order:4;grid-column:span 3!important}
+#newOrderModal #orderForm .nfPane1>div:has(#custName){order:5;grid-column:span 6!important}
+#newOrderModal #orderForm .nfPane1>div:has(#custPhone){order:6;grid-column:span 6!important}
+#newOrderModal #orderForm .nfPane1>div:has(#totalAmount){order:7;grid-column:span 4!important}
+#newOrderModal #orderForm .nfPane1>div:has(#paidAmount){order:8;grid-column:span 4!important}
+#newOrderModal #orderForm .nfPane1>div:has(#remainingAmount){order:9;grid-column:span 4!important}
+#newOrderModal #orderForm .nfPane1>div:has(#itemDetails){order:10;grid-column:span 8!important}
+#newOrderModal #orderForm .nfPane1>div:has(#deliveryDate){order:11;grid-column:span 4!important}
+#newOrderModal #orderForm .nfPane1>div:has(#customerHistoryTitle){order:12;grid-column:1/-1!important}
+#newOrderModal #orderForm .nfPane1>div:has(#assignFirstWorker){grid-column:1/-1!important}
+#newOrderModal #orderForm .nfPane1>.md\:col-span-3:not(:has(input#itemDetails)){grid-column:1/-1!important}
+@media(max-width:480px){#newOrderModal #orderForm{grid-template-columns:repeat(12,minmax(0,1fr))!important}}
+</style>
+
+<style id="compact-new-order-css-15">
+#newOrderModal #orderForm .nfPane1>div:has(#totalAmount),#newOrderModal #orderForm .nfPane1>div:has(#paidAmount),#newOrderModal #orderForm .nfPane1>div:has(#remainingAmount){grid-column:span 4!important;min-width:0!important}
+#newOrderModal #orderForm .nfPane1>div:has(#totalAmount) label,#newOrderModal #orderForm .nfPane1>div:has(#paidAmount) label,#newOrderModal #orderForm .nfPane1>div:has(#remainingAmount) label{font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#newOrderModal #orderForm .nfPane1>div:has(#totalAmount) input,#newOrderModal #orderForm .nfPane1>div:has(#paidAmount) input,#newOrderModal #orderForm .nfPane1>div:has(#remainingAmount) input{width:100%!important;min-width:0!important}
+@media(max-width:700px){#newOrderModal #orderForm .nfPane1>div:has(#totalAmount),#newOrderModal #orderForm .nfPane1>div:has(#paidAmount),#newOrderModal #orderForm .nfPane1>div:has(#remainingAmount){grid-column:span 4!important}}
+</style>
+
+<style id="compact-new-order-css-16">
+#newOrderModal #orderForm .nfPane1>.nfMoney{order:7!important;grid-column:1/-1!important;display:flex!important;flex-wrap:nowrap!important;gap:.4rem!important;width:100%}
+#newOrderModal #orderForm .nfPane1>.nfMoney>div{flex:1 1 0!important;min-width:0!important;grid-column:auto!important;order:0!important;margin:0!important;padding:0!important}
+#newOrderModal #orderForm .nfPane1>.nfMoney label{font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block;text-align:center}
+#newOrderModal #orderForm .nfPane1>.nfMoney input{width:100%!important;min-width:0!important}
+#newOrderModal #orderForm input:not([type=file]):not([type=checkbox]),#newOrderModal #orderForm select{height:30px!important;font-size:13.5px!important}
+#newOrderModal #orderForm .nfPane1>div input:not([type=file]):not([type=checkbox]){height:30px!important}
+#newOrderModal #orderForm .nfPane1>.nfMoney>div input{height:30px!important}
+</style>
+
+<style id="compact-new-order-css-17">
+#newOrderModal #orderForm select,#newOrderModal #orderForm>div select,#newOrderModal #orderForm div select{height:42px!important;min-height:42px!important;padding:6px 10px!important;font-size:14.5px!important;line-height:1.5!important;width:100%!important;overflow:visible!important;text-overflow:clip!important;white-space:normal}
+#newOrderModal #orderForm select option{font-size:14px!important;padding:4px 8px}
+#newOrderModal #orderForm div:has(>select) label{font-size:12.5px!important;margin-bottom:2px!important}
+#newOrderModal #orderForm[data-step="2"]{row-gap:.6rem!important}
+</style>
+
+<style id="compact-new-order-css-18">
+#newOrderModal #v26NewMeasureButtons{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.5rem!important}
+#newOrderModal #v26NewMeasureButtons button{height:40px!important;font-size:14px!important;font-weight:800!important;padding:0 6px!important;line-height:1.2!important;border-radius:10px!important;white-space:nowrap;width:100%}
+#newOrderModal #orderForm .nfPane2>div:has(#v26NewMeasureButtons) .text-xs.font-bold{font-size:14px!important;margin-bottom:.4rem!important}
+#newOrderModal #orderForm .nfPane2>div:has(#v26NewMeasureButtons)>.rounded-xl{padding:.5rem .6rem!important}
+</style>
+
+<style id="compact-new-order-css-19">
+#newOrderModal{overflow-y:auto!important;align-items:flex-start!important}
+#newOrderModal > div{--sq:auto!important;width:min(1000px,97vw)!important;height:auto!important;aspect-ratio:auto!important;max-width:none!important;display:block!important;overflow:visible!important;margin:.3rem auto!important}
+#newOrderModal #orderForm{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:.6rem .9rem!important;align-items:stretch!important;overflow:visible!important;align-content:start!important}
+#newOrderModal .nfPane1{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.45rem .4rem;align-content:space-between;padding:.5rem;border:1px solid #e2d8bf;border-radius:14px;background:#fffdf8}
+#newOrderModal .nfPane2{display:flex;flex-direction:column;gap:.5rem;padding:.5rem;border:1px solid #e2d8bf;border-radius:14px;background:#fffdf8}
+#newOrderModal .nfPane2>div{width:100%!important;margin:0!important}
+#newOrderModal #orderForm>.nfFooter{grid-column:1/-1!important;margin:0!important;position:static!important}
+#newOrderModal .nfPane1>.nfMoney{order:7!important;grid-column:1/-1!important}
+@media(max-width:820px){#newOrderModal #orderForm{grid-template-columns:1fr!important}}
+</style>
+<style id="compact-new-order-css-20">
+#newOrderModal #orderForm .nfPane1>div:has(#invNum){order:1!important;grid-column:span 4!important}
+#newOrderModal #orderForm .nfPane1>div:has(#referenceNumber){order:2!important;grid-column:span 4!important}
+#newOrderModal #orderForm .nfPane1>div:has(#pieceCount){order:3!important;grid-column:span 4!important}
+#newOrderModal #orderForm .nfPane1>div:has(#custName){order:4!important;grid-column:span 7!important}
+#newOrderModal #orderForm .nfPane1>div:has(#custPhone){order:5!important;grid-column:span 5!important}
+#newOrderModal #orderForm .nfPane1>div:has(#itemDetails){order:7!important;grid-column:span 12!important}
+#newOrderModal #orderForm .nfPane1>div:has(#deliveryAfterDays){order:8!important;grid-column:span 4!important}
+#newOrderModal #orderForm .nfPane1>div:has(#deliveryDate){order:9!important;grid-column:span 8!important}
+#newOrderModal #orderForm .nfPane1>.nfMoney{order:6!important;grid-column:1/-1!important}
+#newOrderModal #orderForm .nfPane1>div:has(#customerHistoryTitle){order:10!important}
+#newOrderModal .nfPane1{row-gap:.7rem!important;align-content:start!important;padding:.7rem!important}
+#newOrderModal .nfPane1 label{text-align:right!important;font-size:12.5px!important;margin-bottom:3px!important}
+#newOrderModal .nfPane1 input{text-align:center!important;height:34px!important;font-size:14px!important}
+#newOrderModal .nfPane1 #itemDetails{text-align:right!important;padding:0 .6rem!important}
+#newOrderModal .nfPane1 #custName{text-align:right!important;padding:0 .6rem!important}
+#newOrderModal .nfPane1 #deliveryDateText{display:block;margin-top:2px!important}
+</style>
+<style id="compact-new-order-css-21">
+#newOrderModal #orderForm .nfPane1>div:has(#invNum){order:1!important;grid-column:span 2!important}
+#newOrderModal #orderForm .nfPane1>div:has(#referenceNumber){order:2!important;grid-column:span 2!important}
+#newOrderModal #orderForm .nfPane1>div:has(#pieceCount){order:3!important;grid-column:span 2!important}
+#newOrderModal #orderForm .nfPane1>div:has(#custName){order:4!important;grid-column:span 2!important}
+#newOrderModal #orderForm .nfPane1>div:has(#custPhone){order:5!important;grid-column:span 2!important}
+#newOrderModal #orderForm .nfPane1>div:has(#deliveryAfterDays){order:6!important;grid-column:span 2!important}
+#newOrderModal #orderForm .nfPane1>div:has(#deliveryDate){order:8!important;grid-column:span 2!important}
+#newOrderModal #orderForm .nfPane1>div:has(#itemDetails){order:9!important;grid-column:span 4!important}
+#newOrderModal #orderForm .nfPane1>.nfMoney{order:7!important;grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.4rem!important}
+#newOrderModal .nfPane1{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:.6rem .4rem!important;align-items:start!important;align-content:start!important}
+#newOrderModal .nfPane1 label{display:block!important;height:16px!important;line-height:16px!important;text-align:center!important;font-size:12px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0 0 3px!important}
+#newOrderModal .nfPane1 input{height:36px!important;font-size:14px!important;text-align:center!important;padding:0 .3rem!important;border-radius:8px!important;width:100%!important;box-sizing:border-box!important}
+#newOrderModal .nfPane1 #custName,#newOrderModal .nfPane1 #itemDetails{text-align:center!important;padding:0 .3rem!important}
+#newOrderModal .nfPane1 #deliveryDate{font-size:12.5px!important}
+#newOrderModal .nfPane1 #deliveryDateText{font-size:11px!important;text-align:center;display:block;margin-top:2px!important}
+#newOrderModal .nfPane1 #deliveryAfterDays+span{display:none!important}
+</style>
+
+<style id="compact-new-order-css-22">
+#newOrderModal .nfPane2>div:has(#v26NewMeasureButtons)>.rounded-xl{padding:.5rem .6rem!important;border-radius:12px!important;border:1px solid #e2d8bf!important;background:#faf7ef!important}
+#newOrderModal #v26NewMeasureButtons{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.4rem!important;margin:0!important}
+#newOrderModal #v26NewMeasureButtons button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;height:54px!important;min-height:54px!important;width:100%!important;padding:4px!important;margin:0!important;font-size:12.5px!important;font-weight:800!important;line-height:1.2!important;text-align:center!important;white-space:normal!important;border-radius:10px!important;box-sizing:border-box!important}
+#newOrderModal .nfPane2>div:has(#v26NewMeasureButtons) .text-xs.font-bold{text-align:center!important;font-size:13px!important;margin-bottom:.4rem!important}
+</style>
+
+<style id="compact-new-order-css-24">
+#newOrderModal .nfPane2>div:has(#v26NewMeasureButtons){margin-top:.9rem!important}
+</style>
+
+<style id="compact-new-order-css-25">
+#newOrderModal #v26NewMeasureButtons{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:54px!important;align-items:stretch!important;justify-items:stretch!important;gap:.4rem!important}
+#newOrderModal #v26NewMeasureButtons>button,#newOrderModal #v26NewMeasureButtons>.v26-measure-btn{grid-row:1!important;margin:0!important;transform:none!important;position:static!important;top:auto!important;float:none!important;align-self:stretch!important;height:54px!important;min-height:54px!important;max-height:54px!important;width:100%!important;flex-direction:column!important;white-space:normal!important}
+#newOrderModal #v26NewMeasureButtons>button:hover{transform:none!important}
+</style>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
 <div id="loginScreen">
@@ -1252,7 +1560,14 @@ html.xp-fit body{zoom:var(--xp-zoom,1)}
                     <div class="bg-violet-100 text-violet-600 p-2.5 rounded-lg"><i data-lucide="wallet" class="w-6 h-6"></i></div>
                 </div>
             </div></div>
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div class="flex justify-start">
+                <button type="button" id="openNewOrderBtn" onclick="openNewOrderModal()" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-sm">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i> طلب جديد
+                </button>
+            </div>
+            <div id="newOrderModal" style="display:none;position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.55);overflow-y:auto;padding:1rem" onclick="if(event.target===this)closeNewOrderModal()">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 mx-auto relative" style="max-width:30rem;margin-top:1.5rem;margin-bottom:1.5rem;padding:1.25rem">
+                <button type="button" onclick="closeNewOrderModal()" aria-label="إغلاق" class="absolute top-3 left-3 w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg">✕</button>
                 <h2 class="text-lg font-bold text-slate-700 mb-4 flex items-center gap-2">
                     <i data-lucide="plus-circle" class="text-blue-600"></i> تسجيل طلب جديد
                 </h2>
@@ -1308,8 +1623,9 @@ html.xp-fit body{zoom:var(--xp-zoom,1)}
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">تاريخ التسليم المتوقع</label>
-                        <input type="date" id="deliveryDate" lang="en-US" dir="ltr" required onchange="syncDeliveryAfterDaysFromDate()" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-                    </div>
+                        <input type="date" id="deliveryDate" lang="en-GB" dir="ltr" required onchange="syncDeliveryAfterDaysFromDate();showDeliveryDateText()" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <div id="deliveryDateText" class="mt-1 text-xs font-bold text-slate-600"></div>
+</div>
                     <div class="md:col-span-3">
                         <label class="block text-xs font-semibold text-slate-600 mb-1">توجيه الطلب مباشرة إلى الموظف</label>
                         <select id="assignFirstWorker" required onchange="applyRouteSelectColor(this)" class="w-full p-2.5 bg-white border border-slate-400 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" style="appearance:auto;display:block;visibility:visible;opacity:1;">
@@ -1408,6 +1724,7 @@ html.xp-fit body{zoom:var(--xp-zoom,1)}
                         </button>
                     </div>
                 </form>
+            </div>
             </div>
             <div id="allOrdersSection" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
                 <div class="bg-blue-50 border-2 border-blue-300 rounded-xl p-4">
@@ -2341,6 +2658,7 @@ function applyPermissionsUI() {
 
     const formCard = orderForm?.closest(".bg-white");
     formCard?.classList.toggle("hidden", !(hasPermission(PERMISSIONS.createOrder) || account.username === "admin"));
+    document.getElementById("openNewOrderBtn")?.classList.toggle("hidden", !(hasPermission(PERMISSIONS.createOrder) || account.username === "admin"));
 
     // التحويل وحده لا يعطي حق مشاهدة سجل جميع الطلبات.
     allOrders?.classList.toggle("hidden", !(hasPermission(PERMISSIONS.reception) || account.username === "admin"));
@@ -2867,9 +3185,12 @@ function openCustomerOrderWhatsApp(orderId){
 }
 
 function showOrderApprovalWhatsAppPrompt(orderId){
-    if(!hasPermission(PERMISSIONS.msgCustomerApproval)) return;
-    const order=orders.find(x=>String(x.id)===String(orderId));
-    if(!order) return;
+const order=orders.find(x=>String(x.id)===String(orderId));
+if(!order) return;
+const canCust=hasPermission(PERMISSIONS.msgCustomerApproval);
+const emp=order.assignedToEmployeeId?employees.find(e=>String(e.id)===String(order.assignedToEmployeeId)):null;
+const canEmp=!!emp&&hasPermission(PERMISSIONS.msgEmployeeTransfer);
+if(!canCust&&!canEmp) return;
     document.getElementById("orderApprovalWhatsAppPrompt")?.remove();
     const overlay=document.createElement("div");
     overlay.id="orderApprovalWhatsAppPrompt";
@@ -2878,18 +3199,25 @@ function showOrderApprovalWhatsAppPrompt(orderId){
       <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl text-center" dir="rtl">
         <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-700 text-2xl">✓</div>
         <h3 class="text-lg font-extrabold text-slate-800 mb-2">تم حفظ واعتماد الطلب بنجاح</h3>
-        <p class="text-sm text-slate-600 mb-5">هل ترغب في إرسال رسالة تأكيد اعتماد الطلب إلى العميل عبر واتساب؟</p>
+        <p class="text-sm text-slate-600 mb-5">${canCust?"هل ترغب في إرسال رسالة واتساب؟":`تم توجيه الطلب إلى ${esc(emp?.name||"")}. هل ترغب في إرسال رسالة واتساب له؟`}</p>
         <div class="flex flex-col sm:flex-row gap-2">
-          <button type="button" id="sendOrderApprovalWhatsAppNow" class="flex-1 rounded-lg bg-green-600 hover:bg-green-700 px-4 py-3 text-sm font-bold text-white">إرسال رسالة للعميل الآن</button>
+          ${canCust?`<button type="button" id="sendOrderApprovalWhatsAppNow" class="flex-1 rounded-lg bg-green-600 hover:bg-green-700 px-4 py-3 text-sm font-bold text-white">إرسال رسالة للعميل</button>`:""}
+${canEmp?`<button type="button" id="sendOrderEmployeeWhatsAppNow" class="flex-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 px-4 py-3 text-sm font-bold text-white">إرسال رسالة إلى ${esc(emp.name||"الموظف")}</button>`:""}
           <button type="button" id="skipOrderApprovalWhatsApp" class="flex-1 rounded-lg bg-slate-100 hover:bg-slate-200 px-4 py-3 text-sm font-bold text-slate-700">لاحقاً</button>
         </div>
       </div>`;
     document.body.appendChild(overlay);
-    overlay.querySelector("#sendOrderApprovalWhatsAppNow").addEventListener("click",()=>{
-        overlay.remove();
-        openCustomerOrderWhatsApp(orderId);
-    });
+    overlay.querySelector("#sendOrderApprovalWhatsAppNow")?.addEventListener("click",()=>{
+openCustomerOrderWhatsApp(orderId); // تبقى النافذة مفتوحة لإرسال رسالة الموظف أيضاً
+});
+overlay.querySelector("#sendOrderEmployeeWhatsAppNow")?.addEventListener("click",()=>{
+if(!emp.phone){alert("لا يوجد رقم جوال للموظف "+(emp.name||"")+" — أضفه من إعدادات الموظفين.");return;}
+if(openTrackedWhatsApp(order.id,"employeeTransfer",emp.phone,employeeTaskMessage(order,emp))){
+const t=getOrderMessageTracking(order); t.employeeTransferTo=t.employeeTransferTo||{}; t.employeeTransferTo[String(emp.id)]=new Date().toISOString(); saveOrders();
+}
+});
     overlay.querySelector("#skipOrderApprovalWhatsApp").addEventListener("click",()=>overlay.remove());
+overlay.querySelector("#skipOrderApprovalWhatsApp").textContent="إغلاق";
 }
 function openEmployeeTaskWhatsApp(orderId){
     if(!hasPermission(PERMISSIONS.msgEmployeeTransfer)){alert("ليس لديك صلاحية إرسال رسالة تحويل المهمة للموظف.");return;}
@@ -3700,12 +4028,57 @@ function calculateDaysFromDeliveryDate(value){
     return Math.max(0,Math.round((target-today)/86400000));
 }
 
+
+/* عرض التاريخ بصيغة يوم/شهر/سنة داخل الخانة نفسها مهما كانت لغة المتصفح */
+(function(){
+    const css=document.createElement("style");
+    css.textContent=`#newOrderModal h2{font-size:1rem;margin-bottom:.75rem;padding-left:2.5rem}
+#newOrderModal #orderForm{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.65rem!important}
+#newOrderModal #orderForm>[class*="col-span"],#newOrderModal #orderForm>.col-span-full{grid-column:1/-1!important}
+#newOrderModal input,#newOrderModal select,#newOrderModal textarea{font-size:.8rem!important;padding:.45rem .6rem!important}
+#newOrderModal label{font-size:.72rem!important}
+`+".dmy-wrap{position:relative}.dmy-wrap input[type=date]{color:transparent!important}.dmy-wrap input[type=date]::-webkit-datetime-edit{opacity:0}.dmy-wrap .dmy-text{position:absolute;inset:0 2.5rem 0 .75rem;display:flex;align-items:center;justify-content:flex-start;direction:ltr;pointer-events:none;font-size:.875rem;color:#0f172a}";
+    document.head.appendChild(css);
+    function fmt(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?`${m[3]}/${m[2]}/${m[1]}`:"يوم/شهر/سنة";}
+    function wrap(id){
+        const inp=document.getElementById(id);if(!inp||inp.dataset.dmy)return;
+        inp.dataset.dmy="1";
+        const w=document.createElement("div");w.className="dmy-wrap";
+        inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+        const t=document.createElement("span");t.className="dmy-text";w.appendChild(t);
+        const upd=()=>{t.textContent=fmt(inp.value);t.style.color=inp.value?"":"#94a3b8";};
+        inp.addEventListener("click",()=>{try{inp.showPicker()}catch(e){}});
+        inp.addEventListener("input",upd);inp.addEventListener("change",upd);
+        setInterval(upd,300); // يلتقط التغيير البرمجي (حساب القطع/الأيام)
+        upd();
+    }
+    function init(){wrap("deliveryDate");wrap("editDeliveryDate");}
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+function openNewOrderModal(){
+    const m=document.getElementById("newOrderModal");if(!m)return;
+    m.style.display="block";document.body.style.overflow="hidden";m.scrollTop=0;
+    if(typeof previewWorkload==="function")previewWorkload();
+    setTimeout(()=>document.getElementById("custName")?.focus?.(),50);
+}
+function closeNewOrderModal(){
+    const m=document.getElementById("newOrderModal");if(!m)return;
+    m.style.display="none";document.body.style.overflow="";
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("newOrderModal")?.style.display==="block")closeNewOrderModal();});
+function showDeliveryDateText(){
+    const v=document.getElementById("deliveryDate")?.value,t=document.getElementById("deliveryDateText");
+    if(!t)return;
+    const d=v?new Date(v+"T00:00:00"):null;
+    t.textContent=d&&!isNaN(d)?`${new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn",{weekday:"long"}).format(d)} ${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`:"";
+}
 function syncDeliveryDateFromDays(){
     const days=document.getElementById("deliveryAfterDays");
     const delivery=document.getElementById("deliveryDate");
     if(!days||!delivery)return;
     days.value=Math.max(0,Math.floor(Number(days.value)||0));
     delivery.value=calculateDeliveryDateFromDays(days.value);
+showDeliveryDateText();
 }
 
 function syncDeliveryAfterDaysFromDate(){
@@ -3933,6 +4306,7 @@ async function createOrder(e){
     pendingNewAudioFiles=[];
     renderPendingAudio("new");
     document.getElementById("orderForm")?.reset();
+    closeNewOrderModal();
     assignNextInvoiceNumber();
     const newDeliveryAfterDays=document.getElementById("deliveryAfterDays");
     if(newDeliveryAfterDays){previewWorkload();}
@@ -3942,9 +4316,7 @@ async function createOrder(e){
     if(status){status.textContent="✓ تم حفظ الطلب وتوجيهه بنجاح";status.className="text-xs font-semibold text-green-600";}
     // تنبيه واضح للمستخدم عند نجاح حفظ واعتماد الطلب.
     alert(`تم حفظ واعتماد الطلب بنجاح\nرقم الطلب: ${order.inv||order.id}\nالعميل: ${order.customer}`);
-    if(hasPermission(PERMISSIONS.msgCustomerApproval)){
-        showOrderApprovalWhatsAppPrompt(order.id);
-    }
+    showOrderApprovalWhatsAppPrompt(order.id);
     }catch(err){
         console.error("Create order failed:",err);
         const status=document.getElementById("saveStatus");
@@ -8066,5 +8438,124 @@ if(window.FB&&window.FB.ready)start();
   if(document.readyState!=="loading")scan(); else document.addEventListener("DOMContentLoaded",scan);
 })();
 </script>
+
+<script id="newOrderOnePageJS">
+(function(){
+  function init(){
+    var f=document.getElementById("orderForm"); if(!f||f.dataset.nfInit) return; f.dataset.nfInit="1";
+    var tot=document.getElementById("totalAmount"),pd=document.getElementById("paidAmount"),rm=document.getElementById("remainingAmount");
+    var kids=function(){return Array.prototype.slice.call(f.children);};
+    var top=function(e){return e&&e.closest("#orderForm>div");};
+    var dT=top(tot),dP=top(pd),dR=top(rm),money=null;
+    if(dT&&dP&&dR&&dT!==dP&&dP!==dR){money=document.createElement("div");money.className="nfMoney";f.insertBefore(money,dT);money.appendChild(dT);money.appendChild(dP);money.appendChild(dR);}
+    var ids1=["invNum","referenceNumber","pieceCount","deliveryAfterDays","custName","custPhone","itemDetails","deliveryDate","customerMeasurementHistoryBox"];
+    var p1=document.createElement("div"),p2=document.createElement("div");
+    p1.className="nfPane1";p2.className="nfPane2";
+    var foot=null;
+    kids().forEach(function(c){
+      if(c.querySelector&&c.querySelector('button[type="submit"]')){foot=c;return;}
+      var one=c===money||ids1.some(function(id){return c.id===id||c.querySelector("#"+id);});
+      (one?p1:p2).appendChild(c);
+    });
+    f.appendChild(p1);f.appendChild(p2);
+    if(foot){foot.classList.add("nfFooter");f.appendChild(foot);}
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+})();
+</script>
+<style id="new-order-final-layout">
+/* ===== تنسيق نهائي موحّد لنافذة «تسجيل طلب جديد» ===== */
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal{overflow-y:auto!important;align-items:flex-start!important;padding:.6rem!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal > div{width:min(1040px,97vw)!important;max-width:none!important;height:auto!important;aspect-ratio:auto!important;zoom:1!important;display:block!important;overflow:visible!important;margin:.6rem auto!important;padding:14px 16px 12px!important;border-radius:18px!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal h2{font-size:17px!important;font-weight:800!important;margin:0 0 10px!important;padding-bottom:8px;border-bottom:1px solid #e2d8bf;color:#0f172a!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal > div > button[onclick*="closeNewOrderModal"]{width:30px!important;height:30px!important;font-size:14px!important;top:10px!important;left:12px!important}
+
+/* الشبكة العامة: عمودان (اليمين = بيانات الطلب، اليسار = التوجيه والمقاسات والمرفقات) */
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;gap:12px 14px!important;align-items:start!important;align-content:start!important;overflow:visible!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane1,#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2{border:1px solid #e2d8bf!important;border-radius:14px!important;background:#fffdf8!important;padding:12px!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane1::before,#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2::before{display:block;font-size:13px;font-weight:800;color:#6f582f;padding-bottom:6px;margin-bottom:2px;border-bottom:1px dashed #e2d8bf}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane1::before{content:"📋 بيانات الطلب";grid-column:1/-1;order:0}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2::before{content:"🧭 التوجيه والمقاسات والمرفقات"}
+
+/* ---------- العمود الأيمن ---------- */
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane1{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px 8px!important;align-content:start!important;align-items:start!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div{margin:0!important;padding:0!important;min-width:0!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#invNum){order:1!important;grid-column:span 2!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#referenceNumber){order:2!important;grid-column:span 2!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#pieceCount){order:3!important;grid-column:span 2!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#custName){order:4!important;grid-column:span 3!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#custPhone){order:5!important;grid-column:span 3!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>.nfMoney{order:6!important;grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;width:100%}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>.nfMoney>div{margin:0!important;padding:0!important;min-width:0!important;order:0!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#deliveryAfterDays){order:7!important;grid-column:span 2!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#deliveryDate){order:8!important;grid-column:span 4!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#itemDetails){order:9!important;grid-column:1/-1!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#customerHistoryTitle){order:10!important;grid-column:1/-1!important}
+
+/* التسميات */
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm label{display:block!important;height:auto!important;height:20px!important;min-height:20px!important;line-height:20px!important;margin:0 0 4px!important;padding:0!important;font-size:12px!important;font-weight:800!important;color:#334155!important;text-align:right!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>.nfMoney label{display:block!important;height:38px!important;min-height:38px!important;line-height:19px!important;font-size:11.5px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:right!important}
+
+/* الحقول */
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm input:not([type=file]):not([type=checkbox]),#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm select{box-sizing:border-box!important;width:100%!important;height:38px!important;min-height:38px!important;padding:0 10px!important;font-size:14px!important;font-weight:700!important;line-height:1.2!important;color:#0f172a!important;background:#fff!important;border:1px solid #cbd5e1!important;border-radius:10px!important;text-align:center}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm input:focus,#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm select:focus{border-color:#9d7a3e!important;box-shadow:0 0 0 3px rgba(157,122,62,.18)!important;outline:none!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm input::placeholder{font-size:12.5px!important;font-weight:600;color:#94a3b8!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm input[readonly]{background:#f1f5f9!important;color:#1e3a8a!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #remainingAmount{color:#dc2626!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #paidAmount{color:#047857!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #custName,#newOrderModal#newOrderModal#newOrderModal#newOrderModal #itemDetails,#newOrderModal#newOrderModal#newOrderModal#newOrderModal #referenceNumber{text-align:right!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #deliveryDate{font-size:13px!important;direction:ltr}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane1 div:has(#deliveryAfterDays)>div.flex{display:flex!important;align-items:center;gap:6px}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #deliveryAfterDays+span{display:inline!important;font-size:12px!important;font-weight:800;color:#475569}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #deliveryDateText{display:block!important;margin:4px 0 0!important;font-size:12px!important;font-weight:800!important;color:#6f582f!important;text-align:right!important;min-height:16px}
+
+/* ---------- العمود الأيسر ---------- */
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2{display:flex!important;flex-direction:column!important;gap:10px!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2>div{width:100%!important;margin:0!important}
+/* القسم + الموظف جنبًا إلى جنب */
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .xp-route-pair{display:grid!important;grid-template-columns:1fr 1fr;gap:4px 10px!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .xp-route-pair>:nth-child(1){grid-area:1/1}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .xp-route-pair>:nth-child(2){grid-area:2/1}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .xp-route-pair>:nth-child(3){grid-area:1/2}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .xp-route-pair>:nth-child(4){grid-area:2/2}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .xp-route-pair label{font-size:12px!important;color:#334155!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .xp-route-pair select{text-align:right;text-align-last:right;padding:0 8px!important;font-size:13.5px!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #workloadHint{display:block!important;margin:6px 0 0!important;font-size:12px!important;font-weight:800!important;color:#4338ca!important;text-align:right}
+/* المقاسات */
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2>div:has(#v26NewMeasureButtons)>.rounded-xl{padding:10px!important;border-radius:12px!important;border:1px solid #e2d8bf!important;background:#faf7ef!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2>div:has(#v26NewMeasureButtons) .text-xs.font-bold{font-size:13px!important;text-align:right!important;margin:0 0 8px!important;color:#334155!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2>div:has(#v26NewMeasureButtons){margin-top:0!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #v26NewMeasureButtons{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:46px!important;gap:8px!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #v26NewMeasureButtons>button{height:46px!important;min-height:46px!important;max-height:46px!important;font-size:12.5px!important;padding:2px 4px!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #v26NewMeasureButtons ~ div{display:block!important;margin-top:8px!important;font-size:11.5px!important;color:#64748b!important;text-align:right}
+/* المرفقات */
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2>.md\:col-span-3.bg-slate-50{padding:10px!important;border-radius:12px!important;border:1px dashed #b79a63!important;background:#fffdf8!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2>.md\:col-span-3.bg-slate-50>.flex.items-center{display:flex!important;margin:0 0 8px!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2>.md\:col-span-3.bg-slate-50>.flex.items-center .text-\[11px\]{display:none!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2>.md\:col-span-3.bg-slate-50>.grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm input[type=file]{box-sizing:border-box;width:100%!important;max-width:100%;min-width:0!important;flex:1 1 100%!important;height:auto!important;padding:5px 6px!important;font-size:11.5px!important;background:#fff!important;border:1px solid #cbd5e1!important;border-radius:10px!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderCameraBtn{display:inline-flex!important;width:100%;height:36px!important;padding:0 10px!important;font-size:13px!important;font-weight:800!important;border-radius:10px!important;flex:1 1 100%}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #recordOrderAudioBtn{height:36px!important;padding:0 14px!important;font-size:13px!important;font-weight:800!important;border-radius:10px!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #newOrderAudioStatus{font-size:12px!important;font-weight:700!important;color:#475569!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #newOrderAttachmentStatus{font-size:11.5px!important}
+
+/* ---------- التذييل ---------- */
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm>.nfFooter{grid-column:1/-1!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px;margin:0!important;padding:10px 0 0!important;border-top:1px solid #e2d8bf!important;position:static!important;background:transparent!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #saveStatus{font-size:12.5px!important;font-weight:800!important;color:#475569!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal button[type=submit]{height:42px!important;padding:0 26px!important;font-size:14px!important;font-weight:800!important;border-radius:12px!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal button[type=submit] svg{width:16px!important;height:16px!important}
+
+/* ---------- الشاشات الصغيرة ---------- */
+@media(max-width:860px){#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm{grid-template-columns:1fr!important}}
+@media(max-width:520px){
+  #newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#invNum),#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#referenceNumber),#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#pieceCount),#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#custName),#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#custPhone),#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#deliveryAfterDays){grid-column:span 3!important}
+  #newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm .nfPane1>div:has(#deliveryDate){grid-column:span 3!important}
+  #newOrderModal#newOrderModal#newOrderModal#newOrderModal .nfPane2>.md\:col-span-3.bg-slate-50>.grid{grid-template-columns:1fr!important}
+  #newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm>.nfFooter{flex-direction:column;align-items:stretch}
+}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #v26NewMeasureButtons::before{content:none!important;display:none!important}
+#newOrderModal#newOrderModal#newOrderModal#newOrderModal #orderForm label *{line-height:1!important}
+</style>
+
 </body>
 </html>
